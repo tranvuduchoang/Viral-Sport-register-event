@@ -39,12 +39,13 @@
 - [x] Đưa mã nguồn và tài liệu dự án lên GitHub (Codex, 04/12)
 
 ### Giai đoạn 4 — Triển khai thật (sau khi có thông tin còn mở)
-- [x] Chốt URL production `https://sukien.humanpsylab.com` (04/12)
-- [x] Chốt FRP cổng 6005, chặn truy cập trực tiếp bằng UFW và xác nhận FRPC báo start proxy success (04/12)
+- [x] Chốt URL giai đoạn hiện tại `https://171.244.142.140:6005`; tên miền để sau (04/12)
+- [x] Xác nhận FRPC báo `viral-sport-register start proxy success` trên cổng 6005; UFW đang chặn 6005 từ Internet (04/12)
 - [x] Viết runbook production theo hai server hiện có (Codex, 04/12)
-- [ ] Cấu hình DNS A + Nginx HTTPS cho `sukien.humanpsylab.com`
+- [ ] Chuyển FRP sang cổng nội bộ 6006; xin chứng chỉ IP và cấu hình Nginx HTTPS công khai trên 6005; kiểm tra gia hạn tự động
+- [ ] Nếu dùng tên miền về sau: cấu hình DNS A + Nginx HTTPS cho `sukien.humanpsylab.com`
 - [ ] Cấu hình SMTP act@viralsport.vn (SPF/DKIM)
-- [ ] Deploy lên server + subdomain + gắn vào WordPress
+- [ ] Deploy lên server, kiểm tra URL IP:6005 từ Internet và luồng thực tế; gắn WordPress khi có yêu cầu
 - [ ] Nhập dữ liệu thật (3 tổ chức, hotline) — tài liệu PDF đã có
 - [ ] `.env` production: APP_ENV=production, SESSION_SECRET, mật khẩu mạnh; DB mới; chép `data/tai-lieu/` lên server
 - [x] Chuẩn bị Compose production riêng và hướng dẫn cấu hình an toàn (Codex, 04/12)
@@ -70,6 +71,7 @@
 - **04/12/2026** — Codex: chuẩn bị `compose.production.yml` tách khỏi demo (không Mailpit/bind mount mã nguồn, app chỉ nghe trên loopback, DB volume riêng), mẫu `.env.production.example` và hướng dẫn production trong README. Chưa xác nhận tên miền, cấu hình tunnel/proxy và SMTP trên server; triển khai thật vẫn để mở.
 - **04/12/2026** — Khách hàng: chọn URL production `https://sukien.humanpsylab.com`; Codex cập nhật yêu cầu và mẫu cấu hình. DNS công khai hiện ở Mắt Bão, tên miền gốc trỏ tới `171.244.142.140`; cấu hình FRP/Nginx và SMTP của `act@viralsport.vn` còn cần hoàn tất trước khi công bố.
 - **04/12/2026** — Khách hàng: trên server công khai xác nhận FRPS cho phép 6000–6100, UFW chặn 6005/tcp từ Internet (IPv4/IPv6); FRPC trên home server thêm proxy `viral-sport-register` và log báo `start proxy success`. Codex viết `docs/06-TRIEN-KHAI-PRODUCTION.md` cho DNS/Nginx/HTTPS/SMTP; DNS, app và email thật chưa kiểm tra xong.
+- **04/12/2026** — Khách hàng đổi ưu tiên: dùng IP `171.244.142.140:6005`, chưa cần tên miền. Codex cập nhật runbook theo HTTPS trên IP (Nginx 6005, FRP chuyển 6006); đã xác nhận ACME HTTP-01 từ Internet và cấp thành công chứng chỉ IP hết hạn 10/12. Chuyển FRP, Nginx HTTPS, gia hạn tự động, SMTP, app và luồng thực tế vẫn chờ kiểm tra.
 
 ## Đề xuất
 - ~~Phân trang `/api/admin/emails`~~ — đã xử lý (03/12).

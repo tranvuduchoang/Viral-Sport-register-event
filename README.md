@@ -43,10 +43,10 @@ Xoá sạch dữ liệu demo: `docker compose down -v && docker compose up -d`.
 
 Quy trình theo server hiện tại: [docs/06-TRIEN-KHAI-PRODUCTION.md](docs/06-TRIEN-KHAI-PRODUCTION.md).
 
-Dùng `compose.production.yml` riêng: không chạy Mailpit, không mount mã nguồn dev, PostgreSQL có volume riêng và ứng dụng chỉ mở cổng `18080` trên loopback của server. Kết nối tên miền HTTPS qua Cloudflare Tunnel hoặc reverse proxy hiện có; không chuyển tiếp trực tiếp cổng `18080` từ router.
+Dùng `compose.production.yml` riêng: không chạy Mailpit, không mount mã nguồn dev, PostgreSQL có volume riêng và ứng dụng chỉ mở cổng `18080` trên loopback của server. Ở giai đoạn hiện tại, truy cập qua Nginx HTTPS tại `https://171.244.142.140:6005`, FRP nội bộ qua cổng 6006; không chuyển tiếp trực tiếp cổng `18080` từ router.
 
 ```bash
-cp .env.production.example .env.production
+test -e .env.production || cp .env.production.example .env.production
 chmod 600 .env.production
 openssl rand -hex 32  # chạy 4 lần, dùng 4 giá trị riêng cho DB_PASSWORD, SESSION_SECRET, ADMIN_PASSWORD, CHECKIN_PASSWORD
 nano .env.production
@@ -59,8 +59,8 @@ curl -fsS http://127.0.0.1:18080/healthz
 - Điền `BASE_URL` bằng URL HTTPS cố định thực tế. `APP_ENV=production` được ép trong Compose; secret phiên phải ≥ 32 ký tự, mật khẩu admin/checkin phải ≥ 10 ký tự và khác mật khẩu demo. Tạo `DB_PASSWORD` dạng hex để dùng an toàn trong `DATABASE_URL`. Đặt các giá trị này **trước lần khởi động đầu tiên**: tài khoản admin/checkin chỉ được tạo khi bảng users trống; đổi biến môi trường sau đó không đổi mật khẩu đã lưu.
 - Điền SMTP thật của `act@viralsport.vn` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`); Compose sẽ từ chối khởi động nếu thiếu. Kiểm tra SPF/DKIM và gửi thử email thật trước khi công bố form. Với cổng 465 dùng `SMTP_SECURE=true`; với 587 thường dùng `false` (STARTTLS theo nhà cung cấp).
 - Chép `Tai-lieu-Hoi-thao-25-12-2026.pdf` vào `data/tai-lieu/` trên server trước khi check-in. Thư mục này không nằm trong Git. PostgreSQL dùng volume của project `viral-sport-register-prod`; không dùng `docker compose down -v` trên dữ liệu thật.
-- Cấu hình tunnel/reverse proxy trỏ đến `http://127.0.0.1:18080` nếu proxy chạy trên host. Nếu proxy nằm trong container mạng bridge, phải dùng địa chỉ mà container đó truy cập được; `localhost` trong container không phải localhost của host. Kiểm tra `https://<domain>/healthz`, rồi thử đăng ký → duyệt → nhận email QR → check-in → nhận PDF trước khi chia sẻ URL cho khách.
-- WordPress: gắn nút/link tới form, hoặc nhúng `<iframe src="https://sukien.humanpsylab.com/" style="width:100%;min-height:1400px;border:0"></iframe>` sau khi URL thực tế đã hoạt động.
+- FRPC trên home server trỏ đến `http://127.0.0.1:18080`; Nginx trên VPS trỏ đến FRPS `http://127.0.0.1:6006`. Kiểm tra `https://171.244.142.140:6005/healthz`, rồi thử đăng ký → duyệt → nhận email QR → check-in → nhận PDF trước khi chia sẻ URL cho khách.
+- Khi cần gắn WordPress: dùng URL HTTPS đang hoạt động để tạo nút/link tới form. Tên miền `sukien.humanpsylab.com` chưa được cấu hình trong giai đoạn này.
 
 ## Cấu trúc
 ```

@@ -1,83 +1,215 @@
-# Triển khai production — sukien.humanpsylab.com
+# Triển khai production — IP 171.244.142.140:6005
 
-> Trạng thái 04/12/2026: đã chuẩn bị Compose production và FRPC `viral-sport-register` đã báo `start proxy success` trên cổng 6005. Chưa xác nhận app chạy, DNS, HTTPS, SMTP hoặc luồng email thực tế. Không công bố form trước khi các bước kiểm tra cuối đạt.
+> Trạng thái 04/12/2026: khách chọn IP:port trước, chưa dùng tên miền. Chứng chỉ Let's Encrypt cho IP đã cấp, hết hạn 10/12/2026. FRP đang được chuyển từ 6005 sang 6006; Nginx HTTPS, mở UFW, ứng dụng, SMTP và kiểm thử luồng thật chưa hoàn tất. Không công bố form cho khách trước khi kiểm tra cuối đạt.
 
 ## Sơ đồ kết nối
 
-Trình duyệt → HTTPS `sukien.humanpsylab.com` → Nginx trên `171.244.142.140:443` → FRPS `127.0.0.1:6005` → FRPC trên home server → app `127.0.0.1:18080`.
+Trình duyệt → HTTPS 171.244.142.140:6005 → Nginx trên VPS → FRPS 127.0.0.1:6006 → FRPC trên home server → ứng dụng 127.0.0.1:18080.
 
-- `frpc` trên home server dùng `network_mode: host`; proxy mới có `localIP = "127.0.0.1"`, `localPort = 18080`, `remotePort = 6005`.
-- FRPS cho phép dải 6000–6100. UFW trên server công khai có quy tắc `DENY IN 6005/tcp` cho IPv4 và IPv6. Không thêm quy tắc `ALLOW` công khai cho 6005; Nginx truy cập qua loopback.
-- Các proxy 6000–6003 đang phục vụ hệ thống khác. Restart FRPC làm các proxy hiện có gián đoạn ngắn; chỉnh Nginx mới không được thay server block của dịch vụ khác.
+- FRPS dùng Docker host network và cho phép dải 6000–6100. Các cổng 6000–6003 đang phục vụ dịch vụ khác.
+- FRPC dùng Docker host network. Chỉ proxy viral-sport-register cần chuyển remotePort từ 6005 sang 6006; localIP là 127.0.0.1, localPort là 18080.
+- Trên VPS, UFW phải chặn 6006 từ Internet. Cổng 6005 chỉ được mở sau khi Nginx đã phục vụ HTTPS và cấu hình hợp lệ.
+- Chứng chỉ IP có hạn khoảng 6 ngày; gia hạn tự động và reload Nginx là điều kiện vận hành bắt buộc. Certbot host 2.9.0 quá cũ cho IP; dùng image Docker certbot/certbot:v5.10.0 và thư mục riêng để không ảnh hưởng chứng chỉ tên miền đang chạy.
 
-## 1. DNS tại Mắt Bão
+## 1. Ứng dụng trên home server
 
-Vào `id.matbao.net` → Tên miền → `humanpsylab.com` → Bản ghi DNS. Tạo **một** bản ghi A: Host `sukien`, giá trị `171.244.142.140`, TTL mặc định. Giữ nguyên bản ghi của tên miền gốc và các dịch vụ khác. Kiểm tra từ ngoài bằng `Resolve-DnsName sukien.humanpsylab.com -Type A` (Windows) hoặc `dig +short sukien.humanpsylab.com` (Linux). Chỉ chạy Certbot sau khi DNS trả đúng IP.
+Chạy sau khi đã có SMTP thật và bốn secret mạnh. Không dùng Mailpit cho production.
 
-## 2. Ứng dụng trên home server
-
-```bash
+~~~bash
 cd ~/Viral-Sport/Viral-Sport-register-event
 git pull --ff-only
-cp .env.production.example .env.production
+test -e .env.production || cp .env.production.example .env.production
 chmod 600 .env.production
-openssl rand -hex 32  # tạo bốn chuỗi riêng cho DB_PASSWORD, SESSION_SECRET, ADMIN_PASSWORD, CHECKIN_PASSWORD
+openssl rand -hex 32  # chạy 4 lần, đặt riêng cho DB_PASSWORD, SESSION_SECRET, ADMIN_PASSWORD, CHECKIN_PASSWORD
 nano .env.production
+mkdir -p data/tai-lieu
+~~~
+
+BASE_URL phải là https://171.244.142.140:6005. Đặt mật khẩu admin/checkin mạnh trước lần khởi động đầu: tài khoản chỉ được tạo khi bảng users trống; đổi biến môi trường sau đó không đổi mật khẩu đã lưu. Chép PDF hội thảo vào data/tai-lieu/ trên home server vì thư mục này không nằm trong Git. Từ PowerShell tại thư mục dự án trên Windows, sau khi FRP hoạt động:
+
+~~~powershell
+scp -P 6000 "data\tai-lieu\Tai-lieu-Hoi-thao-25-12-2026.pdf" nathan@171.244.142.140:/home/nathan/Viral-Sport/Viral-Sport-register-event/data/tai-lieu/
+~~~
+
+Trên home server, kiểm tra file có 4.112.881 byte và SHA-256 là 0398C51480AAFCF56BDF7E7D04AD33D7ACEFF7EAC075C0603D1FBB825F37F9D1.
+
+Sau khi đã điền SMTP thật và chép PDF, chạy trên home server:
+
+~~~bash
+cd ~/Viral-Sport/Viral-Sport-register-event
+sha256sum data/tai-lieu/Tai-lieu-Hoi-thao-25-12-2026.pdf
 docker compose --env-file .env.production -f compose.production.yml config --quiet
 docker compose --env-file .env.production -f compose.production.yml up -d --build
 docker compose --env-file .env.production -f compose.production.yml ps
 curl -fsS http://127.0.0.1:18080/healthz
-```
+~~~
 
-`BASE_URL` phải là `https://sukien.humanpsylab.com`. Chỉ dùng SMTP thật của `act@viralsport.vn`; Compose production không có Mailpit và yêu cầu cấu hình SMTP. Tài khoản admin/checkin được tạo khi bảng `users` trống, nên đặt mật khẩu mạnh **trước lần khởi động đầu tiên**. Tải PDF hội thảo vào `data/tai-lieu/` trước khi cho check-in; thư mục này không có trong Git.
+## 2. Xác thực IP và chứng chỉ trên VPS
 
-## 3. Nginx và HTTPS trên server công khai
+Đã tạo server block HTTP riêng tại /etc/nginx/sites-available/viral-sport-ip-acme.conf cho đường /.well-known/acme-challenge/ và webroot /var/www/letsencrypt-viral-ip. Từ ngoài đã xác nhận HTTP 200 cho file probe. Giữ server block này để Certbot gia hạn.
 
-Trước tiên kiểm tra từ server công khai: `ss -ltnp | grep ':6005\b'` phải thấy FRPS, và `curl -fsS http://127.0.0.1:6005/healthz` phải trả JSON `{ "ok": true }`. Từ máy ngoài, TCP tới `171.244.142.140:6005` phải bị chặn.
+Chứng chỉ thật đã cấp bằng Certbot 5.10.0 với webroot và preferred-profile shortlived. Các thư mục trên host:
 
-Tạo file mới `/etc/nginx/sites-available/sukien.humanpsylab.conf`:
+- /etc/letsencrypt-viral-ip → /etc/letsencrypt trong container
+- /var/lib/letsencrypt-viral-ip → /var/lib/letsencrypt trong container
+- /var/log/letsencrypt-viral-ip → /var/log/letsencrypt trong container
+- /var/www/letsencrypt-viral-ip → cùng đường dẫn trong container
 
-```nginx
+Kiểm tra chứng chỉ và SAN:
+
+~~~bash
+openssl x509 -in /etc/letsencrypt-viral-ip/live/171.244.142.140/fullchain.pem -noout -dates -ext subjectAltName
+~~~
+
+Phải thấy IP Address:171.244.142.140. Không đưa privkey.pem vào Git hoặc chat.
+
+## 3. Chuyển FRP sang 6006
+
+Trên VPS:
+
+~~~bash
+ufw deny 6006/tcp
+ufw status | grep 6006
+~~~
+
+Trên home server, chỉ sửa remotePort của khối name = "viral-sport-register" trong ~/frpc/frpc.toml thành 6006. Kiểm tra TOML trước khi restart:
+
+~~~bash
+cd ~/frpc
+python3 -c 'import tomllib; tomllib.load(open("frpc.toml","rb")); print("TOML OK")'
+sudo docker compose restart frpc
+~~~
+
+Restart FRPC có thể ngắt SSH qua proxy 6000 trong thời gian ngắn. Kết nối lại, kiểm tra log:
+
+~~~bash
+cd ~/frpc
+sudo docker compose logs --tail=20 frpc
+~~~
+
+Trên VPS, lệnh sau phải cho thấy FRPS giữ 6006 và 6005 trống:
+
+~~~bash
+ss -ltnp | grep -E ':(6005|6006)\b'
+~~~
+
+## 4. Nginx HTTPS trên 6005
+
+Chỉ thêm file mới /etc/nginx/sites-available/viral-sport-ip-https.conf trên VPS sau khi FRPS đã nhả 6005 và chứng chỉ ở mục 2 hợp lệ:
+
+~~~nginx
 server {
-    listen 80;
-    listen [::]:80;
-    server_name sukien.humanpsylab.com;
+    listen 6005 ssl;
+    server_name 171.244.142.140;
+
+    ssl_certificate /etc/letsencrypt-viral-ip/live/171.244.142.140/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt-viral-ip/live/171.244.142.140/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
     client_max_body_size 6m;
+
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
 
     location = /api/admin/documents {
         client_max_body_size 210m;
-        proxy_pass http://127.0.0.1:6005;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://127.0.0.1:6006;
     }
 
     location / {
-        proxy_pass http://127.0.0.1:6005;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://127.0.0.1:6006;
     }
 }
-```
+~~~
 
-Sau khi ứng dụng và DNS sẵn sàng:
+Kích hoạt và kiểm tra trước khi reload:
 
-```bash
-ln -s /etc/nginx/sites-available/sukien.humanpsylab.conf /etc/nginx/sites-enabled/sukien.humanpsylab.conf
+~~~bash
+ln -s /etc/nginx/sites-available/viral-sport-ip-https.conf /etc/nginx/sites-enabled/viral-sport-ip-https.conf
 nginx -t
 systemctl reload nginx
-certbot --nginx -d sukien.humanpsylab.com --redirect
-certbot renew --dry-run
-curl -fsS https://sukien.humanpsylab.com/healthz
-```
+ss -ltnp | grep ':6005\b'
+~~~
 
-Certbot sẽ bổ sung cấu hình TLS/redirect vào server block mới. Nếu `nginx -t` không đạt, không reload và sửa file mới trước. Kiểm tra `https://sukien.humanpsylab.com` từ mạng ngoài.
+Nếu nginx -t lỗi thì không reload. Trên VPS, kiểm tra HTTPS và đường app khi app đã chạy: curl -fsS https://171.244.142.140:6005/healthz. Nếu nhận 502, kiểm tra curl -fsS http://127.0.0.1:6006/healthz rồi kiểm tra app ở home server.
 
-## 4. Email và xác nhận trước khi mở đăng ký
+Chỉ sau khi HTTPS hoạt động trên VPS, đổi UFW:
 
-MX của `viralsport.vn` hiện trỏ tới Google; cần xác nhận hộp thư `act@viralsport.vn` và quyền SMTP. Nếu dùng Google Workspace SMTP, cấu hình `smtp.gmail.com:465`, `SMTP_SECURE=true`, `SMTP_USER=act@viralsport.vn`, `SMTP_PASS` là mật khẩu ứng dụng (không gửi vào chat hoặc Git). Kiểm tra SPF/DKIM của domain gửi và gửi thử ra hộp thư ngoài.
+~~~bash
+ufw delete deny 6005/tcp
+ufw allow 6005/tcp
+ufw status | grep -E '6005|6006'
+~~~
 
-Thử luồng với dữ liệu thử có kiểm soát: đăng ký → email nhận đơn → admin duyệt → email QR → quét check-in thật bằng điện thoại → email #6 có PDF/link. Chỉ công bố URL cho khách khi các bước này đạt. Thiết lập sao lưu PostgreSQL và `data/tai-lieu/` trước khi nhận dữ liệu thật; không dùng `docker compose down -v` với volume production.
+Từ máy ngoài, kiểm tra https://171.244.142.140:6005/healthz có chứng chỉ hợp lệ và trả JSON {"ok":true}; cổng 6006 không truy cập được từ Internet. Không dùng -k để bỏ qua kiểm tra chứng chỉ trong bước xác nhận.
+
+## 5. Gia hạn chứng chỉ tự động
+
+Tạo script /usr/local/sbin/renew-viral-sport-ip-cert trên VPS:
+
+~~~sh
+#!/bin/sh
+set -eu
+/usr/bin/docker run --rm \
+  -v /etc/letsencrypt-viral-ip:/etc/letsencrypt \
+  -v /var/lib/letsencrypt-viral-ip:/var/lib/letsencrypt \
+  -v /var/log/letsencrypt-viral-ip:/var/log/letsencrypt \
+  -v /var/www/letsencrypt-viral-ip:/var/www/letsencrypt-viral-ip \
+  certbot/certbot:v5.10.0 renew --non-interactive
+/usr/sbin/nginx -t
+/usr/bin/systemctl reload nginx
+~~~
+
+Đặt quyền chmod 700 /usr/local/sbin/renew-viral-sport-ip-cert. Tạo service /etc/systemd/system/viral-sport-ip-cert.service:
+
+~~~ini
+[Unit]
+Description=Renew Viral Sport IP certificate
+Wants=network-online.target
+After=network-online.target docker.service nginx.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/renew-viral-sport-ip-cert
+~~~
+
+Tạo timer /etc/systemd/system/viral-sport-ip-cert.timer:
+
+~~~ini
+[Unit]
+Description=Check Viral Sport IP certificate twice daily
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+OnCalendar=*-*-* 15:15:00
+RandomizedDelaySec=30m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+~~~
+
+~~~bash
+systemctl daemon-reload
+systemctl enable --now viral-sport-ip-cert.timer
+systemctl start viral-sport-ip-cert.service
+systemctl status viral-sport-ip-cert.timer --no-pager
+journalctl -u viral-sport-ip-cert.service -n 30 --no-pager
+docker run --rm \
+  -v /etc/letsencrypt-viral-ip:/etc/letsencrypt \
+  -v /var/lib/letsencrypt-viral-ip:/var/lib/letsencrypt \
+  -v /var/log/letsencrypt-viral-ip:/var/log/letsencrypt \
+  -v /var/www/letsencrypt-viral-ip:/var/www/letsencrypt-viral-ip \
+  certbot/certbot:v5.10.0 renew --dry-run
+~~~
+
+Chỉ coi gia hạn hoàn tất khi dry-run thành công và timer đang active. Theo dõi hạn bằng lệnh openssl ở mục 2.
+
+## 6. Email, dữ liệu và kiểm tra trước khi công bố
+
+SMTP của act@viralsport.vn hiện chưa được cung cấp; xác nhận hộp thư và thông số từ nhà cung cấp. Nếu dùng Google Workspace SMTP, cấu hình theo tài khoản được cấp, không lưu mật khẩu trong Git hoặc chat. Kiểm tra SPF/DKIM và gửi thử ra hộp thư ngoài.
+
+Thử luồng với dữ liệu thử có kiểm soát: đăng ký → email nhận đơn → admin duyệt → email QR → quét check-in bằng camera điện thoại → email #6 có PDF/link. Chỉ công bố URL cho khách khi các bước này đạt. Sao lưu PostgreSQL và data/tai-lieu/ trước khi nhận dữ liệu thật; không dùng docker compose down -v với volume production.
+
+Tên miền sukien.humanpsylab.com được hoãn; không cần đổi DNS hoặc các site Nginx hiện có để dùng IP:port.
