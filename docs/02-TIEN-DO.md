@@ -43,6 +43,7 @@
 - [ ] Deploy lên server + subdomain + gắn vào WordPress
 - [ ] Nhập dữ liệu thật (3 tổ chức, hotline) — tài liệu PDF đã có
 - [ ] `.env` production: APP_ENV=production, SESSION_SECRET, mật khẩu mạnh; DB mới; chép `data/tai-lieu/` lên server
+- [x] Chuẩn bị Compose production riêng và hướng dẫn cấu hình an toàn (Codex, 04/12)
 
 ## Nhật ký
 - **03/12/2026** — Claude: đọc HTKH.pptx; xác định Codex CLI có sẵn trong extension VS Code (`codex.exe` 0.173); Docker 28, Node 22 có sẵn. Khách đồng ý toàn bộ đề xuất. Tạo docs 01/02/03.
@@ -62,6 +63,7 @@
 - **03/12/2026** — Claude: chạy Cloudflare quick tunnel (container `demo-tunnel`, mạng `formngkskin_default` → `app:8080`) để khách hàng thử quét QR trên điện thoại. Tạo `.env` (từ .env.example) với `BASE_URL` = URL tunnel; bật `walkin_open`. ⚠️ URL tunnel đổi mỗi lần chạy → khi dừng tunnel phải đặt lại `BASE_URL=http://localhost:8080` và `docker compose up -d app`.
 - **03/12/2026** — Khách hàng báo "đã thử xong". Claude: dừng tunnel (xoá container `demo-tunnel`), đặt lại `BASE_URL=http://localhost:8080` trong `.env`, khởi động lại app, tắt `walkin_open`. ⚠️ DB **không ghi nhận lượt check-in nào từ điện thoại** (HT-0013, KM-001 vẫn chưa check-in) → khách xác nhận: **chỉ xem giao diện trên điện thoại, chưa quét mã, không gặp lỗi**. Mục "Test trên điện thoại thật" CHƯA tick — cần một buổi quét thử thật (camera điện thoại + QR thật) trước 25/12.
 - **04/12/2026** — Codex: commit và push mã nguồn cùng `docs/` lên `tranvuduchoang/Viral-Sport-register-event` theo yêu cầu. Giữ `.env`, `node_modules/`, `data/` ngoài Git; khi triển khai cần chép PDF trong `data/tai-lieu/` lên server như README hướng dẫn.
+- **04/12/2026** — Codex: chuẩn bị `compose.production.yml` tách khỏi demo (không Mailpit/bind mount mã nguồn, app chỉ nghe trên loopback, DB volume riêng), mẫu `.env.production.example` và hướng dẫn production trong README. Chưa xác nhận tên miền, cấu hình tunnel/proxy và SMTP trên server; triển khai thật vẫn để mở.
 
 ## Đề xuất
 - ~~Phân trang `/api/admin/emails`~~ — đã xử lý (03/12).
