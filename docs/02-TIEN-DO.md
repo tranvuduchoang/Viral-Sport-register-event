@@ -39,6 +39,7 @@
 - [x] Đưa mã nguồn và tài liệu dự án lên GitHub (Codex, 04/12)
 
 ### Giai đoạn 4 — Triển khai thật (sau khi có thông tin còn mở)
+- [x] Chốt URL production `https://sukien.humanpsylab.com` (04/12)
 - [ ] Cấu hình SMTP act@viralsport.vn (SPF/DKIM)
 - [ ] Deploy lên server + subdomain + gắn vào WordPress
 - [ ] Nhập dữ liệu thật (3 tổ chức, hotline) — tài liệu PDF đã có
@@ -64,6 +65,7 @@
 - **03/12/2026** — Khách hàng báo "đã thử xong". Claude: dừng tunnel (xoá container `demo-tunnel`), đặt lại `BASE_URL=http://localhost:8080` trong `.env`, khởi động lại app, tắt `walkin_open`. ⚠️ DB **không ghi nhận lượt check-in nào từ điện thoại** (HT-0013, KM-001 vẫn chưa check-in) → khách xác nhận: **chỉ xem giao diện trên điện thoại, chưa quét mã, không gặp lỗi**. Mục "Test trên điện thoại thật" CHƯA tick — cần một buổi quét thử thật (camera điện thoại + QR thật) trước 25/12.
 - **04/12/2026** — Codex: commit và push mã nguồn cùng `docs/` lên `tranvuduchoang/Viral-Sport-register-event` theo yêu cầu. Giữ `.env`, `node_modules/`, `data/` ngoài Git; khi triển khai cần chép PDF trong `data/tai-lieu/` lên server như README hướng dẫn.
 - **04/12/2026** — Codex: chuẩn bị `compose.production.yml` tách khỏi demo (không Mailpit/bind mount mã nguồn, app chỉ nghe trên loopback, DB volume riêng), mẫu `.env.production.example` và hướng dẫn production trong README. Chưa xác nhận tên miền, cấu hình tunnel/proxy và SMTP trên server; triển khai thật vẫn để mở.
+- **04/12/2026** — Khách hàng: chọn URL production `https://sukien.humanpsylab.com`; Codex cập nhật yêu cầu và mẫu cấu hình. DNS công khai hiện ở Mắt Bão, tên miền gốc trỏ tới `171.244.142.140`; cấu hình FRP/Nginx và SMTP của `act@viralsport.vn` còn cần hoàn tất trước khi công bố.
 
 ## Đề xuất
 - ~~Phân trang `/api/admin/emails`~~ — đã xử lý (03/12).

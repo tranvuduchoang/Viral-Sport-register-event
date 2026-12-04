@@ -71,7 +71,7 @@ Trạng thái: `pending` (chờ duyệt) → `approved` (đã duyệt) | `reject
 - Xuất Excel (.xlsx) đầy đủ cột, có bộ lọc.
 
 ## 7. Kỹ thuật (đã chốt)
-- **Triển khai:** ứng dụng riêng chạy Docker, sau này đặt trên subdomain (vd `sukien.viralsport.vn`); WordPress chỉ gắn link / nhúng iframe form.
+- **Triển khai:** ứng dụng riêng chạy Docker, dùng URL chính thức `https://sukien.humanpsylab.com` (khách chọn 04/12/2026); WordPress chỉ gắn link / nhúng iframe form.
 - **Stack:** Node.js 22 + Express + PostgreSQL 16, giao diện server-render (EJS) + JS thuần; `qrcode` sinh QR; `html5-qrcode` quét QR bằng trình duyệt điện thoại; `exceljs` xuất Excel; `nodemailer` gửi mail.
 - **Demo local:** `docker compose` gồm app + postgres + **Mailpit** (xem email, không gửi thật). Điện thoại truy cập qua **Cloudflare Tunnel** (HTTPS bắt buộc để dùng camera).
 - **QR chứa:** mã token ngẫu nhiên khó đoán (không chứa thông tin cá nhân).

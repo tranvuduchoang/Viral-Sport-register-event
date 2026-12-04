@@ -58,7 +58,7 @@ curl -fsS http://127.0.0.1:18080/healthz
 - Điền SMTP thật của `act@viralsport.vn` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`); Compose sẽ từ chối khởi động nếu thiếu. Kiểm tra SPF/DKIM và gửi thử email thật trước khi công bố form. Với cổng 465 dùng `SMTP_SECURE=true`; với 587 thường dùng `false` (STARTTLS theo nhà cung cấp).
 - Chép `Tai-lieu-Hoi-thao-25-12-2026.pdf` vào `data/tai-lieu/` trên server trước khi check-in. Thư mục này không nằm trong Git. PostgreSQL dùng volume của project `viral-sport-register-prod`; không dùng `docker compose down -v` trên dữ liệu thật.
 - Cấu hình tunnel/reverse proxy trỏ đến `http://127.0.0.1:18080` nếu proxy chạy trên host. Nếu proxy nằm trong container mạng bridge, phải dùng địa chỉ mà container đó truy cập được; `localhost` trong container không phải localhost của host. Kiểm tra `https://<domain>/healthz`, rồi thử đăng ký → duyệt → nhận email QR → check-in → nhận PDF trước khi chia sẻ URL cho khách.
-- WordPress: gắn nút/link tới form, hoặc nhúng `<iframe src="https://sukien.viralsport.vn/" style="width:100%;min-height:1400px;border:0"></iframe>` sau khi URL thực tế đã hoạt động.
+- WordPress: gắn nút/link tới form, hoặc nhúng `<iframe src="https://sukien.humanpsylab.com/" style="width:100%;min-height:1400px;border:0"></iframe>` sau khi URL thực tế đã hoạt động.
 
 ## Cấu trúc
 ```
