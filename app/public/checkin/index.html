@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1B3A8C">
+    <title>Check-in hội thảo</title>
+    <link rel="stylesheet" href="/admin/admin.css">
+    <link rel="stylesheet" href="/checkin/checkin.css">
+  </head>
+  <body>
+    <header class="checkin-header">
+      <div class="checkin-brand">
+        <img src="/img/logo-ush.png" alt="Đại học Thể dục Thể thao TP.HCM">
+        <img src="/img/logo-viralsport.png" alt="Viral Sport">
+        <strong>Check-in hội thảo</strong>
+      </div>
+      <div class="checkin-account">
+        <span id="staff-name">Đang tải…</span>
+        <a id="admin-link" href="/admin" hidden>Quản trị</a>
+        <form method="post" action="/logout">
+          <button type="submit" class="secondary">Đăng xuất</button>
+        </form>
+      </div>
+    </header>
+    <main class="checkin-main">
+      <div class="summary" id="summary" aria-live="polite">Đang tải số liệu check-in…</div>
+      <div id="page-notice" class="notice" role="alert" hidden></div>
+      <div class="tabs" role="tablist" aria-label="Cách check-in">
+        <button id="tab-scan" type="button" role="tab" aria-selected="true" aria-controls="panel-scan">Quét QR</button>
+        <button id="tab-search" type="button" role="tab" aria-selected="false" aria-controls="panel-search">Tìm kiếm</button>
+        <button id="tab-walkin" type="button" role="tab" aria-selected="false" aria-controls="panel-walkin">Đăng ký tại chỗ</button>
+      </div>
+      <section id="panel-scan" role="tabpanel" aria-labelledby="tab-scan" class="checkin-panel">
+        <h1>Quét mã QR</h1>
+        <p>Đưa mã QR của khách vào khung hình. Camera sẽ quét liên tục.</p>
+        <div id="qr-reader" class="qr-reader"></div>
+        <div id="camera-notice" class="notice" role="status" hidden></div>
+        <button id="start-camera" type="button">Bật camera</button>
+      </section>
+      <section id="panel-search" role="tabpanel" aria-labelledby="tab-search" class="checkin-panel" hidden>
+        <h1>Tìm khách</h1>
+        <label>
+          Họ tên, SĐT, email, đơn vị hoặc mã
+          <input id="search-input" type="search" placeholder="Nhập ít nhất 2 ký tự" autocomplete="off">
+        </label>
+        <div id="search-results" class="search-results" aria-live="polite"></div>
+      </section>
+      <section id="panel-walkin" role="tabpanel" aria-labelledby="tab-walkin" class="checkin-panel" hidden>
+        <h1>Đăng ký tại chỗ</h1>
+        <form id="walkin-form">
+          <div class="field-grid">
+            <label>
+              Danh xưng
+              <select name="salutation" required>
+                <option value="">Chọn danh xưng</option>
+              </select>
+            </label>
+            <label>
+              Họ và tên
+              <input name="full_name" required autocomplete="name">
+            </label>
+            <label>
+              Đơn vị công tác
+              <input name="organization" required>
+            </label>
+            <label>
+              Chức vụ
+              <input name="position" required>
+            </label>
+            <label>
+              Số điện thoại
+              <input name="phone" required inputmode="tel" autocomplete="tel">
+            </label>
+            <label>
+              Email
+              <input name="email" type="email" required autocomplete="email">
+            </label>
+          </div>
+          <fieldset>
+            <legend>Biết đến hội thảo qua</legend>
+            <div id="channel-options" class="option-grid"></div>
+            <label>
+              Kênh khác
+              <input name="channel_other">
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>Nội dung quan tâm</legend>
+            <div id="interest-options" class="option-grid"></div>
+            <label>
+              Nội dung khác
+              <input name="interest_other">
+            </label>
+          </fieldset>
+          <label class="check consent">
+            <input name="consent" type="checkbox" required>
+             Khách đồng ý xử lý dữ liệu cá nhân để đăng ký và tham dự hội thảo.
+          </label>
+          <button id="submit-walkin" type="submit" class="success wide">Đăng ký và check-in</button>
+        </form>
+      </section>
+    </main>
+    <div id="result-screen" class="result-screen" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+      <div class="result-content">
+        <div id="result-symbol" class="result-symbol"></div>
+        <h2 id="result-title"></h2>
+        <p id="result-name" class="result-name"></p>
+        <p id="result-organization"></p>
+        <p id="result-type"></p>
+        <p id="result-code"></p>
+        <p id="result-detail"></p>
+        <div id="result-actions" class="result-actions"></div>
+        <button id="scan-again" type="button" class="light wide">Quét tiếp</button>
+      </div>
+    </div>
+    <script src="/vendor/html5-qrcode.min.js"></script>
+    <script type="module" src="/checkin/checkin.js"></script>
+  </body>
+</html>

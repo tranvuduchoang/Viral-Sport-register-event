@@ -1,0 +1,108 @@
+<%- include('partials/head', { title: mode === 'walkin' ? 'Đăng ký tại chỗ' : 'Đăng ký tham dự' }) %>
+<%
+  const v = values || {};
+  const asArr = (x) => Array.isArray(x) ? x : (x ? [x] : []);
+  const chosenCh = asArr(v.channels);
+  const chosenIn = asArr(v.interests);
+  const err = (k) => errors && errors[k] ? `<div class="field__err">${errors[k].replace(/</g,'&lt;')}</div>` : '';
+  const cls = (k) => errors && errors[k] ? ' field--err' : '';
+%>
+<section class="hero">
+  <div class="hero__kicker">HỘI THẢO KHOA HỌC</div>
+  <h1 class="hero__title"><%= event.title %></h1>
+  <ul class="hero__meta">
+    <li><span class="ico">🕗</span><span><%= event.time %></span></li>
+    <li><span class="ico">📍</span><span><%= event.venue %>, <%= event.address %></span></li>
+  </ul>
+</section>
+
+<section class="card">
+  <% if (mode === 'walkin') { %>
+    <h2 class="card__title">Đăng ký tham dự tại chỗ</h2>
+    <p class="muted">Quý vị chưa đăng ký trước? Vui lòng điền thông tin dưới đây. Sau khi gửi, màn hình sẽ hiện mã QR — vui lòng đưa cho nhân viên quét để check-in; tài liệu hội thảo sẽ được gửi qua email.</p>
+  <% } else { %>
+    <h2 class="card__title">Đăng ký tham dự</h2>
+    <p class="muted">Ban Tổ chức sẽ xét duyệt và gửi thư xác nhận kèm <b>mã QR check-in</b> qua email. Các trường có dấu <span class="req">*</span> là bắt buộc.</p>
+  <% } %>
+
+  <% if (error) { %><div class="alert alert--error" role="alert"><%= error %></div><% } %>
+
+  <form method="post" action="<%= mode === 'walkin' ? '/tai-cho' : '/register' %>" class="form" novalidate data-once>
+    <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <div class="row">
+      <div class="field field--sm<%= cls('salutation') %>">
+        <label for="salutation">Danh xưng <span class="req">*</span></label>
+        <select id="salutation" name="salutation" required>
+          <option value="">—</option>
+          <% options.salutations.forEach(s => { %><option value="<%= s %>" <%= v.salutation === s ? 'selected' : '' %>><%= s %></option><% }) %>
+        </select>
+        <%- err('salutation') %>
+      </div>
+      <div class="field<%= cls('full_name') %>">
+        <label for="full_name">Họ và tên <span class="req">*</span></label>
+        <input id="full_name" name="full_name" value="<%= v.full_name || '' %>" required maxlength="120" autocomplete="name">
+        <%- err('full_name') %>
+      </div>
+    </div>
+
+    <div class="field<%= cls('organization') %>">
+      <label for="organization">Đơn vị công tác <span class="req">*</span></label>
+      <input id="organization" name="organization" value="<%= v.organization || '' %>" required maxlength="200" autocomplete="organization">
+      <%- err('organization') %>
+    </div>
+
+    <div class="field<%= cls('position') %>">
+      <label for="position">Chức vụ <span class="req">*</span></label>
+      <input id="position" name="position" value="<%= v.position || '' %>" required maxlength="120" autocomplete="organization-title">
+      <%- err('position') %>
+    </div>
+
+    <div class="row">
+      <div class="field<%= cls('phone') %>">
+        <label for="phone">Số điện thoại <span class="req">*</span></label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" value="<%= v.phone || '' %>" required maxlength="20" autocomplete="tel">
+        <%- err('phone') %>
+      </div>
+      <div class="field<%= cls('email') %>">
+        <label for="email">Email <span class="req">*</span></label>
+        <input id="email" name="email" type="email" inputmode="email" value="<%= v.email || '' %>" required maxlength="160" autocomplete="email">
+        <%- err('email') %>
+        <div class="hint">Thư xác nhận và mã QR sẽ được gửi tới email này.</div>
+      </div>
+    </div>
+
+    <fieldset class="field<%= cls('channels') %>">
+      <legend>Quý vị biết đến hội thảo qua kênh nào? <% if (mode !== 'walkin') { %><span class="req">*</span><% } %></legend>
+      <div class="checks checks--inline">
+        <% options.channels.forEach(c => { %>
+          <label class="check"><input type="checkbox" name="channels" value="<%= c %>" <%= chosenCh.includes(c) ? 'checked' : '' %> data-other="<%= c === 'Khác' ? 'channel_other' : '' %>"> <span><%= c %></span></label>
+        <% }) %>
+      </div>
+      <input name="channel_other" id="channel_other" class="other<%= chosenCh.includes('Khác') ? '' : ' is-hidden' %>" placeholder="Ghi rõ kênh khác" value="<%= v.channel_other || '' %>" maxlength="200">
+      <%- err('channels') %><%- err('channel_other') %>
+    </fieldset>
+
+    <fieldset class="field<%= cls('interests') %>">
+      <legend>Nội dung Quý vị quan tâm <% if (mode !== 'walkin') { %><span class="req">*</span><% } %></legend>
+      <div class="checks">
+        <% options.interests.forEach(c => { %>
+          <label class="check"><input type="checkbox" name="interests" value="<%= c %>" <%= chosenIn.includes(c) ? 'checked' : '' %> data-other="<%= c === 'Khác' ? 'interest_other' : '' %>"> <span><%= c %></span></label>
+        <% }) %>
+      </div>
+      <input name="interest_other" id="interest_other" class="other<%= chosenIn.includes('Khác') ? '' : ' is-hidden' %>" placeholder="Ghi rõ nội dung khác" value="<%= v.interest_other || '' %>" maxlength="300">
+      <%- err('interests') %><%- err('interest_other') %>
+    </fieldset>
+
+    <div class="field<%= cls('consent') %>">
+      <label class="check check--consent">
+        <input type="checkbox" name="consent" value="on" <%= v.consent ? 'checked' : '' %> required>
+        <span>Tôi đồng ý cho Ban Tổ chức thu thập và xử lý các thông tin cá nhân trên cho mục đích tổ chức, đón tiếp và gửi tài liệu Hội thảo, theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân. <span class="req">*</span></span>
+      </label>
+      <%- err('consent') %>
+    </div>
+
+    <button type="submit" class="btn btn--primary btn--block"><%= mode === 'walkin' ? 'Đăng ký & lấy mã QR' : 'Gửi đăng ký' %></button>
+  </form>
+</section>
+<%- include('partials/foot') %>

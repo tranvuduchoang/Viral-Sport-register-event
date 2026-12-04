@@ -1,0 +1,20 @@
+<%- include('partials/head', { title: 'Đăng ký thành công' }) %>
+<section class="card card--center">
+  <% if (mode === 'walkin') { %>
+    <div class="hero__kicker" style="color:var(--blue)">BƯỚC CUỐI: CHECK-IN</div>
+    <h1 class="card__title">Vui lòng đưa mã QR này cho nhân viên</h1>
+    <p>Kính chào <%= guest.salutation %> <b><%= guest.full_name %></b>. Thông tin của <%= guest.salutation %> đã được ghi nhận.</p>
+    <img class="qr" src="<%= dataUrl %>" alt="Mã QR check-in <%= guest.code %>" width="280" height="280">
+    <p class="code-pill"><%= guest.code %></p>
+    <p class="muted">Sau khi nhân viên quét mã, tài liệu hội thảo sẽ được gửi tới email <b><%= guest.email %></b>.</p>
+    <p class="muted small">Lỡ đóng trang này? Chỉ cần cung cấp họ tên hoặc số điện thoại cho nhân viên tại bàn đón tiếp.</p>
+  <% } else { %>
+    <div class="big-ico big-ico--ok">✓</div>
+    <h1 class="card__title">Đăng ký thành công!</h1>
+    <p>Trân trọng cảm ơn <%= guest.salutation %> <b><%= guest.full_name %></b> đã đăng ký tham dự Hội thảo.</p>
+    <p class="muted">Email xác nhận đã nhận đăng ký sẽ được gửi tới <b><%= guest.email %></b> trong ít phút. Sau khi đăng ký được duyệt, <%= guest.salutation %> sẽ nhận thư xác nhận kèm <b>mã QR check-in</b>.</p>
+    <p class="muted small">Không thấy email? Vui lòng kiểm tra hộp thư Spam/Quảng cáo hoặc liên hệ <a href="mailto:act@viralsport.vn">act@viralsport.vn</a>.</p>
+    <% if (guest.code) { %><p class="code-pill">Mã đăng ký: <%= guest.code %></p><% } %>
+  <% } %>
+</section>
+<%- include('partials/foot') %>

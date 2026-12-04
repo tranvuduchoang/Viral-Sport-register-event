@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tổng quan | Quản trị hội thảo</title>
+    <link rel="stylesheet" href="/admin/admin.css">
+  </head>
+  <body>
+    <div id="admin-shell"></div>
+    <main class="main">
+      <div class="page-heading">
+        <div>
+          <h1>Tổng quan</h1>
+          <small id="updated-at">Số liệu đang tải…</small>
+        </div>
+        <button id="send-reminders" type="button">Gửi email nhắc lịch</button>
+      </div>
+      <div id="page-notice" class="notice" role="alert" hidden></div>
+      <section id="stats" class="grid grid-3" aria-label="Số liệu chính"></section>
+      <div class="grid grid-2">
+        <section class="panel">
+          <h2>Khách mời theo tổ chức</h2>
+          <div id="org-stats"></div>
+        </section>
+        <section class="panel">
+          <h2>Kênh biết đến</h2>
+          <div id="channels"></div>
+        </section>
+        <section class="panel">
+          <h2>Nội dung quan tâm</h2>
+          <div id="interests"></div>
+        </section>
+        <section class="panel">
+          <h2>Check-in theo khung 15 phút</h2>
+          <div id="checkin-chart"></div>
+        </section>
+        <section class="panel">
+          <h2>Đăng ký theo ngày</h2>
+          <div id="registration-chart"></div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/admin/overview.js"></script>
+  </body>
+</html>

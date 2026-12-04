@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Danh sách khách | Quản trị hội thảo</title>
+    <link rel="stylesheet" href="/admin/admin.css">
+  </head>
+  <body>
+    <div id="admin-shell"></div>
+    <main class="main">
+      <h1>Danh sách khách</h1>
+      <div id="page-notice" class="notice" role="alert" hidden></div>
+      <section class="panel">
+        <form id="filters" class="field-grid">
+          <label>
+            Loại khách
+            <select name="type">
+              <option value="">Tất cả</option>
+              <option value="public">Đăng ký online</option>
+              <option value="invited">Khách mời BTC</option>
+              <option value="walkin">Tại chỗ</option>
+            </select>
+          </label>
+          <label>
+            Trạng thái
+            <select name="status">
+              <option value="">Tất cả</option>
+              <option value="pending">Chờ duyệt</option>
+              <option value="approved">Đã duyệt</option>
+              <option value="rejected">Từ chối</option>
+              <option value="waitlist">Danh sách chờ</option>
+            </select>
+          </label>
+          <label>
+            Tổ chức mời
+            <select name="org_id">
+              <option value="">Tất cả</option>
+            </select>
+          </label>
+          <label>
+            Check-in
+            <select name="checked_in">
+              <option value="">Tất cả</option>
+              <option value="true">Đã check-in</option>
+              <option value="false">Chưa check-in</option>
+            </select>
+          </label>
+          <label>
+            Tìm kiếm
+            <input name="q" type="search" placeholder="Tên, SĐT, email, đơn vị, mã">
+          </label>
+          <label>
+            Sắp xếp
+            <select name="sort">
+              <option value="-created_at">Mới nhất</option>
+              <option value="created_at">Cũ nhất</option>
+              <option value="full_name">Họ tên</option>
+              <option value="checked_in_at">Giờ check-in</option>
+            </select>
+          </label>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="page-heading">
+          <div class="actions">
+            <button id="approve" type="button" class="success">Duyệt đã chọn</button>
+            <button id="reject" type="button" class="danger">Từ chối đã chọn</button>
+            <span id="selected-count" class="muted">0 khách được chọn</span>
+          </div>
+          <a id="export" class="button button-secondary" href="/api/admin/export.xlsx">Xuất Excel</a>
+        </div>
+        <div id="batch-results" class="notice" role="status" hidden></div>
+        <div class="desktop-table table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>
+                  <input id="select-all" type="checkbox" aria-label="Chọn tất cả trên trang">
+                </th>
+                <th>Mã</th>
+                <th>Họ tên</th>
+                <th>Đơn vị</th>
+                <th>Chức vụ</th>
+                <th>SĐT</th>
+                <th>Email</th>
+                <th>Loại</th>
+                <th>Trạng thái</th>
+                <th>Check-in lúc</th>
+              </tr>
+            </thead>
+            <tbody id="guest-rows"></tbody>
+          </table>
+        </div>
+        <div id="guest-cards" class="guest-mobile"></div>
+        <div class="pagination">
+          <span id="page-info"></span>
+          <div class="actions">
+            <button id="prev" type="button" class="secondary">Trang trước</button>
+            <button id="next" type="button" class="secondary">Trang sau</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <dialog id="guest-dialog" class="modal">
+      <div class="modal-header">
+        <h2 id="guest-title">Chi tiết khách</h2>
+        <button id="close-dialog" type="button" class="modal-close" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="detail-notice" class="notice" role="alert" hidden></div>
+        <div id="guest-detail"></div>
+      </div>
+    </dialog>
+    <script type="module" src="/admin/guests.js"></script>
+  </body>
+</html>

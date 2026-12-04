@@ -1,0 +1,15 @@
+<%- include('partials/head', { title: 'Mã QR check-in' }) %>
+<section class="card card--center">
+  <div class="hero__kicker" style="color:var(--blue)">MÃ QR CHECK-IN</div>
+  <h1 class="card__title"><%= guest.salutation %> <%= guest.full_name %></h1>
+  <p class="muted"><%= [guest.position, guest.organization].filter(Boolean).join(' — ') %></p>
+  <img class="qr" src="<%= dataUrl %>" alt="Mã QR check-in <%= guest.code %>" width="280" height="280">
+  <p class="code-pill"><%= guest.code %> · <%= typeLabel %></p>
+  <% if (guest.checked_in_at) { %>
+    <div class="alert alert--ok">Đã check-in.</div>
+  <% } %>
+  <p class="muted small">Vui lòng xuất trình mã này tại bàn đón tiếp. Có thể chụp màn hình để dùng khi không có mạng.</p>
+  <p class="muted small">🕗 07:30 – 12:00, 25/12/2026 · 📍 Hội trường S2.01, SIHUB, 123 Trương Định, TP.HCM</p>
+  <p><a class="btn btn--ghost" href="/qr/<%= guest.qr_token %>.png" download="QR-<%= guest.code %>.png">Tải ảnh mã QR</a></p>
+</section>
+<%- include('partials/foot') %>

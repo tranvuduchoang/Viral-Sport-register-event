@@ -1,0 +1,19 @@
+<%- include('partials/head', { title: 'Đăng nhập' }) %>
+<section class="card card--narrow">
+  <h1 class="card__title">Đăng nhập Ban Tổ chức</h1>
+  <p class="muted">Dành cho quản trị viên và nhân viên check-in.</p>
+  <% if (error) { %><div class="alert alert--error" role="alert"><%= error %></div><% } %>
+  <form method="post" action="/login" class="form" data-once>
+    <input type="hidden" name="next" value="<%= next %>">
+    <div class="field">
+      <label for="username">Tên đăng nhập</label>
+      <input id="username" name="username" value="<%= username %>" required autocomplete="username" autocapitalize="none" autofocus>
+    </div>
+    <div class="field">
+      <label for="password">Mật khẩu</label>
+      <input id="password" name="password" type="password" required autocomplete="current-password">
+    </div>
+    <button class="btn btn--primary btn--block" type="submit">Đăng nhập</button>
+  </form>
+</section>
+<%- include('partials/foot') %>

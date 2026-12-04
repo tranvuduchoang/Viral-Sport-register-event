@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cấu hình | Quản trị hội thảo</title>
+    <link rel="stylesheet" href="/admin/admin.css">
+  </head>
+  <body>
+    <div id="admin-shell"></div>
+    <main class="main">
+      <h1>Cấu hình</h1>
+      <div id="page-notice" class="notice" role="alert" hidden></div>
+      <section class="panel">
+        <h2>Thiết lập hệ thống</h2>
+        <form id="settings-form">
+          <div class="field-grid">
+            <label>
+              Giới hạn khách online đã duyệt
+              <input name="max_public" type="number" min="0" step="1" required>
+            </label>
+            <label>
+              Giới hạn khách mời BTC
+              <input name="max_invited" type="number" min="0" step="1" required>
+            </label>
+            <label>
+              Tổng đơn online tối đa
+              <input name="max_public_total" type="number" min="0" step="1" required>
+            </label>
+            <label>
+              Hạn chót đăng ký (giờ Việt Nam)
+              <input name="registration_deadline" type="datetime-local" required>
+            </label>
+            <label>
+              Link tài liệu
+              <input name="docs_url" type="url" placeholder="https://">
+            </label>
+            <label>
+              Hotline
+              <input name="hotline" inputmode="tel">
+            </label>
+          </div>
+          <p class="actions">
+            <label class="check">
+              <input name="registration_open" type="checkbox">
+               Mở đăng ký online
+            </label>
+            <label class="check">
+              <input name="walkin_open" type="checkbox">
+               Mở đăng ký tại chỗ
+            </label>
+            <label class="check">
+              <input name="send_reject_email" type="checkbox">
+               Gửi email từ chối
+            </label>
+          </p>
+          <button type="submit">Lưu cấu hình</button>
+        </form>
+      </section>
+      <section class="panel" id="documents-section" aria-labelledby="documents-heading">
+        <h2 id="documents-heading">Tài liệu gửi sau check-in</h2>
+        <p class="muted">Mọi file trong danh sách được đính kèm email cảm ơn sau check-in. Tổng ≤ 14 MB để không bị máy chủ email từ chối.</p>
+        <div id="document-notice" class="notice" role="status" aria-live="polite" hidden></div>
+        <p id="document-total" class="document-summary">Đang tải danh sách tài liệu…</p>
+        <p id="document-warning" class="notice notice-warning" role="alert" hidden></p>
+        <div id="document-list" class="document-list" aria-live="polite"></div>
+        <form id="document-form" class="document-form section-spacer">
+          <label for="document-file">Tải lên tài liệu</label>
+          <div class="actions">
+            <input id="document-file" name="file" type="file" required disabled>
+            <button id="document-upload" type="submit" disabled>Tải lên</button>
+          </div>
+        </form>
+        <div class="section-spacer">
+          <button id="document-resend" type="button" class="secondary" disabled>Gửi bù tài liệu cho khách đã check-in chưa nhận</button>
+        </div>
+      </section>
+      <div class="grid grid-2">
+        <section class="panel">
+          <h2>Tài khoản nhân viên</h2>
+          <div id="user-list"></div>
+          <h3>Thêm tài khoản</h3>
+          <form id="user-form" class="field-grid">
+            <label>
+              Tên đăng nhập
+              <input name="username" required autocomplete="off">
+            </label>
+            <label>
+              Tên hiển thị
+              <input name="display_name" required>
+            </label>
+            <label>
+              Mật khẩu
+              <input name="password" type="password" required autocomplete="new-password" minlength="8">
+            </label>
+            <label>
+              Vai trò
+              <select name="role">
+                <option value="checkin">Nhân viên check-in</option>
+                <option value="admin">Quản trị viên</option>
+              </select>
+            </label>
+            <div>
+              <button type="submit">Thêm tài khoản</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel" id="emails">
+          <h2>Nhật ký email</h2>
+          <label>
+            Trạng thái
+            <select id="email-status">
+              <option value="">Tất cả</option>
+              <option value="queued">Đang chờ</option>
+              <option value="sent">Đã gửi</option>
+              <option value="failed">Gửi lỗi</option>
+              <option value="skipped">Bỏ qua (lỗi thời)</option>
+            </select>
+          </label>
+          <div id="email-list" class="section-spacer"></div>
+          <div class="pagination">
+            <span id="email-page"></span>
+            <div class="actions">
+              <button id="email-prev" type="button" class="secondary">Trang trước</button>
+              <button id="email-next" type="button" class="secondary">Trang sau</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/admin/settings.js"></script>
+  </body>
+</html>

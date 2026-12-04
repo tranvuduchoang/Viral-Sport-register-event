@@ -1,0 +1,19 @@
+<%- include('partials/head', { title: 'Tài liệu hội thảo' }) %>
+<section class="card">
+  <h1 class="card__title">Tài liệu hội thảo</h1>
+  <p>Kính gửi <%= guest.salutation %> <b><%= guest.full_name %></b>, Ban Tổ chức trân trọng gửi <%= guest.salutation %> tài liệu Hội thảo khoa học ngày 25/12/2026.</p>
+  <% if (!items.length) { %>
+    <div class="alert alert--ok">Tài liệu đang được Ban Tổ chức cập nhật. Vui lòng quay lại sau.</div>
+  <% } else { %>
+    <ul class="doc-list">
+      <% items.forEach(f => { %>
+        <li>
+          <a class="btn btn--primary btn--block" href="/tai-lieu/<%= guest.qr_token %>/<%= encodeURIComponent(f.name) %>">
+            ⬇ <%= f.name %> <span class="doc-size">(<%= (f.size / 1048576).toFixed(1) %> MB)</span>
+          </a>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</section>
+<%- include('partials/foot') %>

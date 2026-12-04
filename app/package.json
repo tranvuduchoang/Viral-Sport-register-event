@@ -1,0 +1,30 @@
+{
+  "name": "hoithao-checkin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hệ thống đăng ký, duyệt, gửi QR và check-in Hội thảo 25/12/2026",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch-path=src src/server.js",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-session": "^2.1.0",
+    "ejs": "^3.1.10",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "html5-qrcode": "^2.3.8",
+    "multer": "^2.5.0",
+    "nodemailer": "^6.9.16",
+    "pg": "^8.13.1",
+    "qrcode": "^1.5.4"
+  }
+}

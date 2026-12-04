@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Khách mời BTC | Quản trị hội thảo</title>
+    <link rel="stylesheet" href="/admin/admin.css">
+  </head>
+  <body>
+    <div id="admin-shell"></div>
+    <main class="main">
+      <h1>Khách mời BTC</h1>
+      <div id="page-notice" class="notice" role="alert" hidden></div>
+      <div class="grid grid-2">
+        <section class="panel">
+          <h2>Tổ chức mời</h2>
+          <div id="org-list"></div>
+          <form id="org-form" class="field-grid section-spacer">
+            <label>
+              Tên tổ chức
+              <input name="name" required maxlength="200">
+            </label>
+            <label>
+              Hạn mức riêng (để trống nếu không có)
+              <input name="quota" type="number" min="0" step="1">
+            </label>
+            <div class="form-actions">
+              <button type="submit">Thêm tổ chức</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel">
+          <h2>Thêm khách mời</h2>
+          <form id="invite-form" class="field-grid">
+            <label>
+              Danh xưng
+              <select name="salutation" required>
+                <option value="Ông">Ông</option>
+                <option value="Bà">Bà</option>
+              </select>
+            </label>
+            <label>
+              Họ và tên
+              <input name="full_name" required maxlength="200">
+            </label>
+            <label>
+              Đơn vị công tác
+              <input name="organization" required maxlength="200">
+            </label>
+            <label>
+              Chức vụ
+              <input name="position" required maxlength="200">
+            </label>
+            <label>
+              Số điện thoại
+              <input name="phone" required inputmode="tel" maxlength="20">
+            </label>
+            <label>
+              Email
+              <input name="email" type="email" required maxlength="254">
+            </label>
+            <label>
+              Tổ chức mời
+              <select name="inviter_org_id" required>
+                <option value="">Chọn tổ chức</option>
+              </select>
+            </label>
+            <label>
+              Ghi chú
+              <input name="note" maxlength="1000">
+            </label>
+            <label class="check">
+              <input name="send_email" type="checkbox" checked>
+               Gửi thư mời ngay
+            </label>
+            <div class="form-actions">
+              <button type="submit">Thêm khách mời</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel">
+          <h2>Import Excel</h2>
+          <p>
+            <a href="/api/admin/invited/template.xlsx">Tải file mẫu .xlsx</a>
+          </p>
+          <form id="import-form">
+            <div class="field-grid">
+              <label>
+                File Excel
+                <input name="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+              </label>
+              <label class="check">
+                <input name="send_email" type="checkbox" checked>
+                 Gửi thư mời sau khi import
+              </label>
+            </div>
+            <p>
+              <button type="submit">Import khách mời</button>
+            </p>
+          </form>
+          <div id="import-results" role="status"></div>
+        </section>
+        <section class="panel">
+          <h2>Danh sách khách mời</h2>
+          <div id="invite-list"></div>
+          <div class="pagination">
+            <span id="invite-page"></span>
+            <div class="actions">
+              <button id="invite-prev" type="button" class="secondary">Trang trước</button>
+              <button id="invite-next" type="button" class="secondary">Trang sau</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/admin/invited.js"></script>
+  </body>
+</html>

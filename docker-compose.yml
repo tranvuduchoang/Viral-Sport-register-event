@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: event
+      POSTGRES_USER: event
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-event_local_pw}
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U event -d event"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    # Demo: bắt toàn bộ email, xem tại http://localhost:8025 (không gửi ra ngoài)
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+
+  app:
+    build: ./app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://event:${DB_PASSWORD:-event_local_pw}@db:5432/event
+      PORT: 8080
+      TZ: Asia/Ho_Chi_Minh
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+    ports:
+      - "8080:8080"
+    volumes:
+      # Tài liệu hội thảo đính kèm Email #6 (đặt file vào ./data/tai-lieu hoặc tải lên ở trang Cấu hình)
+      - ./data/tai-lieu:/app/data/tai-lieu
+      # dev: mount code để không phải build lại; sửa code xong chạy `docker compose restart app`
+      # (trên Windows Docker không nhận sự kiện sửa file nên không tự nạp lại)
+      - ./app/src:/app/src
+      - ./app/public:/app/public
+
+volumes:
+  dbdata:

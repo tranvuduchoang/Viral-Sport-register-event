@@ -1,0 +1,8 @@
+<%- include('partials/head', { title }) %>
+<section class="card card--center">
+  <div class="big-ico big-ico--<%= tone || 'info' %>"><%= tone === 'error' ? '!' : tone === 'warn' ? '!' : 'i' %></div>
+  <h1 class="card__title"><%= title %></h1>
+  <p><%= message %></p>
+  <p class="muted small">Liên hệ Ban Tổ chức: <a href="mailto:act@viralsport.vn">act@viralsport.vn</a></p>
+</section>
+<%- include('partials/foot') %>
