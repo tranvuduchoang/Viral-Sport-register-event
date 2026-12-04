@@ -42,7 +42,7 @@
 - [x] Chốt URL giai đoạn hiện tại `https://171.244.142.140:6005`; tên miền để sau (04/12)
 - [x] Xác nhận FRPC báo `viral-sport-register start proxy success` trên cổng 6005; UFW đang chặn 6005 từ Internet (04/12)
 - [x] Viết runbook production theo hai server hiện có (Codex, 04/12)
-- [ ] Chuyển FRP sang cổng nội bộ 6006; xin chứng chỉ IP và cấu hình Nginx HTTPS công khai trên 6005; kiểm tra gia hạn tự động
+- [x] Chuyển FRP sang cổng nội bộ 6006; xin chứng chỉ IP và cấu hình Nginx HTTPS trên 6005; dry-run gia hạn đạt, timer systemd active (04/12). UFW 6005 vẫn chặn công khai.
 - [ ] Nếu dùng tên miền về sau: cấu hình DNS A + Nginx HTTPS cho `sukien.humanpsylab.com`
 - [ ] Cấu hình Gmail cá nhân tạm thời bằng App Password và kiểm tra gửi email thật
 - [ ] Chuyển sang SMTP act@viralsport.vn (SPF/DKIM) khi có quyền truy cập hộp thư
@@ -76,6 +76,7 @@
 - **04/12/2026** — Khách hàng xác nhận FRPC đã chuyển tuyến dự án sang 6006 và FRPS nghe trên 6006, 6005 trống; chọn tạm Gmail cá nhân `tranvuduchoanghoang@gmail.com` do chưa có quyền truy cập `act@viralsport.vn`. Codex cập nhật mẫu SMTP và hướng dẫn App Password; gửi email thật chưa được xác minh.
 - **04/12/2026** — VPS đã có Nginx HTTPS nghe trên 6005, `nginx -t` đạt; UFW vẫn chặn 6005 và 6006 từ Internet. Khách hàng đã tạo Gmail App Password nhưng chưa điền lên home server. Codex cho chân thư email lấy `CONTACT_EMAIL` để không trỏ tới hộp thư `act@viralsport.vn` chưa sử dụng được; chưa kiểm tra gửi thật.
 - **04/12/2026** — Home server đã tạo `.env.production` quyền 600, đặt 4 secret và App Password Gmail, chép PDF đúng SHA-256; Compose production khởi động app/DB, DB Healthy, `/healthz` tại 18080 trả OK. VPS xác nhận FRP 6006 và Nginx HTTPS 6005 đều trả OK nội bộ. UFW vẫn chặn công khai; SMTP gửi thật và luồng đăng ký chưa kiểm tra. Certbot dry-run đầu tiên bị dừng khi đang chờ ngẫu nhiên 313 giây; cần chạy lại với tùy chọn bỏ chờ, rồi tạo timer gia hạn.
+- **04/12/2026** — Certbot dry-run lần hai với `--no-random-sleep-on-renew` báo tất cả gia hạn mô phỏng thành công. VPS đã tạo script gia hạn, service và timer systemd; timer `enabled`/`active`, service `Result=success`, `ExecMainStatus=0`. Cổng công khai 6005 vẫn chưa mở; SMTP và luồng thực tế chưa kiểm tra.
 
 ## Đề xuất
 - ~~Phân trang `/api/admin/emails`~~ — đã xử lý (03/12).

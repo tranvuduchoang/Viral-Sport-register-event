@@ -1,6 +1,6 @@
 # Triển khai production — IP 171.244.142.140:6005
 
-> Trạng thái 04/12/2026: khách chọn IP:port trước, chưa dùng tên miền. Chứng chỉ Let's Encrypt cho IP đã cấp, hết hạn 10/12/2026. FRP đã chuyển sang 6006; Nginx HTTPS nghe trên 6005 và UFW vẫn chặn cả 6005/6006 từ Internet. Ứng dụng production và DB đã chạy; kiểm tra health nội bộ qua FRP và HTTPS đều đạt. Gia hạn tự động, SMTP gửi thật và kiểm thử luồng đăng ký còn mở. Không công bố form cho khách trước khi kiểm tra cuối đạt.
+> Trạng thái 04/12/2026: khách chọn IP:port trước, chưa dùng tên miền. Chứng chỉ Let's Encrypt cho IP đã cấp, hết hạn 10/12/2026. FRP đã chuyển sang 6006; Nginx HTTPS nghe trên 6005 và UFW vẫn chặn cả 6005/6006 từ Internet. Ứng dụng production và DB đã chạy; kiểm tra health nội bộ qua FRP và HTTPS đều đạt. Certbot dry-run thành công, timer systemd đã active. SMTP gửi thật và kiểm thử luồng đăng ký còn mở. Không công bố form cho khách trước khi kiểm tra cuối đạt.
 
 ## Sơ đồ kết nối
 
