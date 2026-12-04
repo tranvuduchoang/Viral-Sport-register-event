@@ -166,6 +166,7 @@ set -eu
 ~~~ini
 [Unit]
 Description=Renew Viral Sport IP certificate
+Requires=docker.service
 Wants=network-online.target
 After=network-online.target docker.service nginx.service
 
@@ -208,7 +209,7 @@ Chỉ coi gia hạn hoàn tất khi dry-run thành công và timer đang active.
 
 ## 6. Email, dữ liệu và kiểm tra trước khi công bố
 
-Khách hàng tạm dùng tranvuduchoanghoang@gmail.com vì chưa có quyền truy cập act@viralsport.vn. App Password đã được tạo; đặt mã này vào SMTP_PASS trong .env.production trên home server, không gửi vào Git/chat. Mẫu cấu hình đã dùng smtp.gmail.com:465, SMTP_SECURE=true, SMTP_USER, MAIL_FROM và CONTACT_EMAIL cùng địa chỉ Gmail. Kiểm tra gửi thật ra một hộp thư ngoài. Khi có quyền với act@viralsport.vn, đổi SMTP_USER, SMTP_PASS, MAIL_FROM, CONTACT_EMAIL theo dịch vụ của hộp thư và kiểm tra SPF/DKIM.
+Khách hàng tạm dùng tranvuduchoanghoang@gmail.com vì chưa có quyền truy cập act@viralsport.vn. App Password đã được tạo; đặt 16 ký tự không có khoảng trắng vào SMTP_PASS trong .env.production trên home server, không gửi vào Git/chat. Mẫu cấu hình đã dùng smtp.gmail.com:465, SMTP_SECURE=true, SMTP_USER, MAIL_FROM và CONTACT_EMAIL cùng địa chỉ Gmail. Kiểm tra gửi thật ra một hộp thư ngoài. Khi có quyền với act@viralsport.vn, đổi SMTP_USER, SMTP_PASS, MAIL_FROM, CONTACT_EMAIL theo dịch vụ của hộp thư và kiểm tra SPF/DKIM.
 
 Gmail cá nhân có giới hạn khoảng 500 email/ngày và có thể tạm chặn gửi khi vượt ngưỡng; nhiều đợt email đăng ký/duyệt/nhắc lịch/check-in dồn vào một ngày có thể vượt hạn mức. Theo dõi nhật ký email của ứng dụng; trước khi mời số lượng lớn, nên chuyển sang dịch vụ gửi thư phù hợp với lưu lượng thực tế.
 
