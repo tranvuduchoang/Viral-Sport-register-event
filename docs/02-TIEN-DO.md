@@ -40,6 +40,9 @@
 
 ### Giai đoạn 4 — Triển khai thật (sau khi có thông tin còn mở)
 - [x] Chốt URL production `https://sukien.humanpsylab.com` (04/12)
+- [x] Chốt FRP cổng 6005, chặn truy cập trực tiếp bằng UFW và xác nhận FRPC báo start proxy success (04/12)
+- [x] Viết runbook production theo hai server hiện có (Codex, 04/12)
+- [ ] Cấu hình DNS A + Nginx HTTPS cho `sukien.humanpsylab.com`
 - [ ] Cấu hình SMTP act@viralsport.vn (SPF/DKIM)
 - [ ] Deploy lên server + subdomain + gắn vào WordPress
 - [ ] Nhập dữ liệu thật (3 tổ chức, hotline) — tài liệu PDF đã có
@@ -66,6 +69,7 @@
 - **04/12/2026** — Codex: commit và push mã nguồn cùng `docs/` lên `tranvuduchoang/Viral-Sport-register-event` theo yêu cầu. Giữ `.env`, `node_modules/`, `data/` ngoài Git; khi triển khai cần chép PDF trong `data/tai-lieu/` lên server như README hướng dẫn.
 - **04/12/2026** — Codex: chuẩn bị `compose.production.yml` tách khỏi demo (không Mailpit/bind mount mã nguồn, app chỉ nghe trên loopback, DB volume riêng), mẫu `.env.production.example` và hướng dẫn production trong README. Chưa xác nhận tên miền, cấu hình tunnel/proxy và SMTP trên server; triển khai thật vẫn để mở.
 - **04/12/2026** — Khách hàng: chọn URL production `https://sukien.humanpsylab.com`; Codex cập nhật yêu cầu và mẫu cấu hình. DNS công khai hiện ở Mắt Bão, tên miền gốc trỏ tới `171.244.142.140`; cấu hình FRP/Nginx và SMTP của `act@viralsport.vn` còn cần hoàn tất trước khi công bố.
+- **04/12/2026** — Khách hàng: trên server công khai xác nhận FRPS cho phép 6000–6100, UFW chặn 6005/tcp từ Internet (IPv4/IPv6); FRPC trên home server thêm proxy `viral-sport-register` và log báo `start proxy success`. Codex viết `docs/06-TRIEN-KHAI-PRODUCTION.md` cho DNS/Nginx/HTTPS/SMTP; DNS, app và email thật chưa kiểm tra xong.
 
 ## Đề xuất
 - ~~Phân trang `/api/admin/emails`~~ — đã xử lý (03/12).

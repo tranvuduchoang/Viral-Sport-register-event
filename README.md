@@ -41,6 +41,8 @@ Xoá sạch dữ liệu demo: `docker compose down -v && docker compose up -d`.
 
 ## Triển khai production trên server
 
+Quy trình theo server hiện tại: [docs/06-TRIEN-KHAI-PRODUCTION.md](docs/06-TRIEN-KHAI-PRODUCTION.md).
+
 Dùng `compose.production.yml` riêng: không chạy Mailpit, không mount mã nguồn dev, PostgreSQL có volume riêng và ứng dụng chỉ mở cổng `18080` trên loopback của server. Kết nối tên miền HTTPS qua Cloudflare Tunnel hoặc reverse proxy hiện có; không chuyển tiếp trực tiếp cổng `18080` từ router.
 
 ```bash
