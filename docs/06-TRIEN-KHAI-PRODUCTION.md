@@ -1,6 +1,6 @@
 # Triển khai production — IP 171.244.142.140:6005
 
-> Trạng thái 04/12/2026: khách chọn IP:port trước, chưa dùng tên miền. Chứng chỉ Let's Encrypt cho IP đã cấp, hết hạn 10/12/2026. FRP đã chuyển sang 6006; Nginx HTTPS nghe trên 6005 và UFW vẫn chặn cả 6005/6006 từ Internet. Gia hạn tự động, ứng dụng, SMTP và kiểm thử luồng thật chưa hoàn tất. Không công bố form cho khách trước khi kiểm tra cuối đạt.
+> Trạng thái 04/12/2026: khách chọn IP:port trước, chưa dùng tên miền. Chứng chỉ Let's Encrypt cho IP đã cấp, hết hạn 10/12/2026. FRP đã chuyển sang 6006; Nginx HTTPS nghe trên 6005 và UFW vẫn chặn cả 6005/6006 từ Internet. Ứng dụng production và DB đã chạy; kiểm tra health nội bộ qua FRP và HTTPS đều đạt. Gia hạn tự động, SMTP gửi thật và kiểm thử luồng đăng ký còn mở. Không công bố form cho khách trước khi kiểm tra cuối đạt.
 
 ## Sơ đồ kết nối
 
@@ -156,7 +156,7 @@ set -eu
   -v /var/lib/letsencrypt-viral-ip:/var/lib/letsencrypt \
   -v /var/log/letsencrypt-viral-ip:/var/log/letsencrypt \
   -v /var/www/letsencrypt-viral-ip:/var/www/letsencrypt-viral-ip \
-  certbot/certbot:v5.10.0 renew --non-interactive
+  certbot/certbot:v5.10.0 renew --non-interactive --no-random-sleep-on-renew
 /usr/sbin/nginx -t
 /usr/bin/systemctl reload nginx
 ~~~
@@ -202,10 +202,12 @@ docker run --rm \
   -v /var/lib/letsencrypt-viral-ip:/var/lib/letsencrypt \
   -v /var/log/letsencrypt-viral-ip:/var/log/letsencrypt \
   -v /var/www/letsencrypt-viral-ip:/var/www/letsencrypt-viral-ip \
-  certbot/certbot:v5.10.0 renew --dry-run
+  certbot/certbot:v5.10.0 renew --dry-run --no-random-sleep-on-renew
 ~~~
 
 Chỉ coi gia hạn hoàn tất khi dry-run thành công và timer đang active. Theo dõi hạn bằng lệnh openssl ở mục 2.
+
+Tùy chọn --no-random-sleep-on-renew bỏ thời gian chờ ngẫu nhiên của Certbot; timer bên trên đã có RandomizedDelaySec để giãn lịch. Lần dry-run đầu tiên bị dừng trong khi Certbot đang chờ 313 giây, nên chưa được tính là đạt.
 
 ## 6. Email, dữ liệu và kiểm tra trước khi công bố
 

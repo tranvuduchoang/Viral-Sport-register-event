@@ -48,7 +48,7 @@
 - [ ] Chuyển sang SMTP act@viralsport.vn (SPF/DKIM) khi có quyền truy cập hộp thư
 - [ ] Deploy lên server, kiểm tra URL IP:6005 từ Internet và luồng thực tế; gắn WordPress khi có yêu cầu
 - [ ] Nhập dữ liệu thật (3 tổ chức, hotline) — tài liệu PDF đã có
-- [ ] `.env` production: APP_ENV=production, SESSION_SECRET, mật khẩu mạnh; DB mới; chép `data/tai-lieu/` lên server
+- [x] `.env` production: APP_ENV=production, SESSION_SECRET, mật khẩu mạnh; DB mới; chép `data/tai-lieu/` lên server (04/12)
 - [x] Chuẩn bị Compose production riêng và hướng dẫn cấu hình an toàn (Codex, 04/12)
 
 ## Nhật ký
@@ -75,6 +75,7 @@
 - **04/12/2026** — Khách hàng đổi ưu tiên: dùng IP `171.244.142.140:6005`, chưa cần tên miền. Codex cập nhật runbook theo HTTPS trên IP (Nginx 6005, FRP chuyển 6006); đã xác nhận ACME HTTP-01 từ Internet và cấp thành công chứng chỉ IP hết hạn 10/12. Chuyển FRP, Nginx HTTPS, gia hạn tự động, SMTP, app và luồng thực tế vẫn chờ kiểm tra.
 - **04/12/2026** — Khách hàng xác nhận FRPC đã chuyển tuyến dự án sang 6006 và FRPS nghe trên 6006, 6005 trống; chọn tạm Gmail cá nhân `tranvuduchoanghoang@gmail.com` do chưa có quyền truy cập `act@viralsport.vn`. Codex cập nhật mẫu SMTP và hướng dẫn App Password; gửi email thật chưa được xác minh.
 - **04/12/2026** — VPS đã có Nginx HTTPS nghe trên 6005, `nginx -t` đạt; UFW vẫn chặn 6005 và 6006 từ Internet. Khách hàng đã tạo Gmail App Password nhưng chưa điền lên home server. Codex cho chân thư email lấy `CONTACT_EMAIL` để không trỏ tới hộp thư `act@viralsport.vn` chưa sử dụng được; chưa kiểm tra gửi thật.
+- **04/12/2026** — Home server đã tạo `.env.production` quyền 600, đặt 4 secret và App Password Gmail, chép PDF đúng SHA-256; Compose production khởi động app/DB, DB Healthy, `/healthz` tại 18080 trả OK. VPS xác nhận FRP 6006 và Nginx HTTPS 6005 đều trả OK nội bộ. UFW vẫn chặn công khai; SMTP gửi thật và luồng đăng ký chưa kiểm tra. Certbot dry-run đầu tiên bị dừng khi đang chờ ngẫu nhiên 313 giây; cần chạy lại với tùy chọn bỏ chờ, rồi tạo timer gia hạn.
 
 ## Đề xuất
 - ~~Phân trang `/api/admin/emails`~~ — đã xử lý (03/12).
