@@ -1,6 +1,6 @@
 # Triển khai production — IP 171.244.142.140:6005
 
-> Trạng thái 04/12/2026: khách chọn IP:port trước, chưa dùng tên miền. Chứng chỉ Let's Encrypt cho IP đã cấp, hết hạn 10/12/2026. FRP đang được chuyển từ 6005 sang 6006; Nginx HTTPS, mở UFW, ứng dụng, SMTP và kiểm thử luồng thật chưa hoàn tất. Không công bố form cho khách trước khi kiểm tra cuối đạt.
+> Trạng thái 04/12/2026: khách chọn IP:port trước, chưa dùng tên miền. Chứng chỉ Let's Encrypt cho IP đã cấp, hết hạn 10/12/2026. FRP đã chuyển sang 6006; Nginx HTTPS nghe trên 6005 và UFW vẫn chặn cả 6005/6006 từ Internet. Gia hạn tự động, ứng dụng, SMTP và kiểm thử luồng thật chưa hoàn tất. Không công bố form cho khách trước khi kiểm tra cuối đạt.
 
 ## Sơ đồ kết nối
 
@@ -13,7 +13,7 @@ Trình duyệt → HTTPS 171.244.142.140:6005 → Nginx trên VPS → FRPS 127.0
 
 ## 1. Ứng dụng trên home server
 
-Chạy sau khi đã có SMTP thật và bốn secret mạnh. Không dùng Mailpit cho production.
+Chạy sau khi đã có App Password của Gmail cá nhân và bốn secret mạnh. Không dùng Mailpit cho production.
 
 ~~~bash
 cd ~/Viral-Sport/Viral-Sport-register-event
@@ -33,7 +33,7 @@ scp -P 6000 "data\tai-lieu\Tai-lieu-Hoi-thao-25-12-2026.pdf" nathan@171.244.142.
 
 Trên home server, kiểm tra file có 4.112.881 byte và SHA-256 là 0398C51480AAFCF56BDF7E7D04AD33D7ACEFF7EAC075C0603D1FBB825F37F9D1.
 
-Sau khi đã điền SMTP thật và chép PDF, chạy trên home server:
+Sau khi đã điền SMTP Gmail và chép PDF, chạy trên home server:
 
 ~~~bash
 cd ~/Viral-Sport/Viral-Sport-register-event
@@ -208,7 +208,9 @@ Chỉ coi gia hạn hoàn tất khi dry-run thành công và timer đang active.
 
 ## 6. Email, dữ liệu và kiểm tra trước khi công bố
 
-SMTP của act@viralsport.vn hiện chưa được cung cấp; xác nhận hộp thư và thông số từ nhà cung cấp. Nếu dùng Google Workspace SMTP, cấu hình theo tài khoản được cấp, không lưu mật khẩu trong Git hoặc chat. Kiểm tra SPF/DKIM và gửi thử ra hộp thư ngoài.
+Khách hàng tạm dùng tranvuduchoanghoang@gmail.com vì chưa có quyền truy cập act@viralsport.vn. App Password đã được tạo; đặt mã này vào SMTP_PASS trong .env.production trên home server, không gửi vào Git/chat. Mẫu cấu hình đã dùng smtp.gmail.com:465, SMTP_SECURE=true, SMTP_USER, MAIL_FROM và CONTACT_EMAIL cùng địa chỉ Gmail. Kiểm tra gửi thật ra một hộp thư ngoài. Khi có quyền với act@viralsport.vn, đổi SMTP_USER, SMTP_PASS, MAIL_FROM, CONTACT_EMAIL theo dịch vụ của hộp thư và kiểm tra SPF/DKIM.
+
+Gmail cá nhân có giới hạn khoảng 500 email/ngày và có thể tạm chặn gửi khi vượt ngưỡng; nhiều đợt email đăng ký/duyệt/nhắc lịch/check-in dồn vào một ngày có thể vượt hạn mức. Theo dõi nhật ký email của ứng dụng; trước khi mời số lượng lớn, nên chuyển sang dịch vụ gửi thư phù hợp với lưu lượng thực tế.
 
 Thử luồng với dữ liệu thử có kiểm soát: đăng ký → email nhận đơn → admin duyệt → email QR → quét check-in bằng camera điện thoại → email #6 có PDF/link. Chỉ công bố URL cho khách khi các bước này đạt. Sao lưu PostgreSQL và data/tai-lieu/ trước khi nhận dữ liệu thật; không dùng docker compose down -v với volume production.
 

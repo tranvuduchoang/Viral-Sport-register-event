@@ -10,7 +10,7 @@
 - **Địa điểm:** Hội trường S2.01, Trung tâm Khởi nghiệp sáng tạo TP.HCM (SIHUB), 123 Trương Định, phường Xuân Hòa, TP.HCM
 - **Đơn vị tổ chức:** Khoa Quản lý Thể dục, Thể thao – Trường Đại học Thể dục Thể thao TP.HCM
 - **Đơn vị thực hiện:** Công ty TNHH Đầu tư và Phát triển Thể thao Việt Nam Viral Sport
-- **Email gửi đi:** act@viralsport.vn — tên hiển thị "Ban Tổ chức Hội thảo"
+- **Email gửi đi:** tạm dùng tranvuduchoanghoang@gmail.com theo yêu cầu khách hàng ngày 04/12/2026; khi có quyền truy cập hộp thư thì chuyển về act@viralsport.vn. Tên hiển thị "Ban Tổ chức Hội thảo".
 - **Website hiện có:** viralsport.vn (WordPress)
 - **5 nhóm chủ đề** (dùng cho trường "Nội dung quan tâm"):
   1. Cơ sở lý luận, kinh nghiệm quốc tế và xu thế khởi nghiệp thể thao, kinh tế thể thao số

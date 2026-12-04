@@ -41,7 +41,7 @@ function signature(settings) {
   <p style="margin:24px 0 0">Trân trọng,</p>
   <p style="margin:6px 0 0"><b style="color:${C.blue}">BAN TỔ CHỨC HỘI THẢO</b><br>
   <span style="color:${C.muted};font-size:13px">${esc(EVENT.organizer)}<br>
-  Email: <a href="mailto:${EVENT.contactEmail}" style="color:${C.blue}">${EVENT.contactEmail}</a>${hotline}</span></p>`;
+  Email: <a href="mailto:${esc(EVENT.contactEmail)}" style="color:${C.blue}">${esc(EVENT.contactEmail)}</a>${hotline}</span></p>`;
 }
 
 function layout(bodyHtml, settings) {

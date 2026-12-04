@@ -1,9 +1,9 @@
 # MẪU EMAIL — Hội thảo 25/12/2026
 
 > Trạng thái: **ĐÃ DUYỆT (03/12/2026) — dùng chính thức.** Mã nguồn: `app/src/lib/emails.js` (sửa nội dung phải cập nhật cả hai nơi).
-> Người gửi: `Ban Tổ chức Hội thảo <act@viralsport.vn>`
+> Người gửi: lấy từ `MAIL_FROM`. Giai đoạn hiện tại tạm dùng `Ban Tổ chức Hội thảo <tranvuduchoanghoang@gmail.com>` theo yêu cầu khách hàng 04/12/2026; địa chỉ chân thư lấy từ `CONTACT_EMAIL`.
 > Biến thay thế: `{{danh_xung}}` (Ông/Bà), `{{ho_ten}}`, `{{don_vi}}`, `{{chuc_vu}}`, `{{ma_dang_ky}}` (vd HT-0001),
-> `{{to_chuc_moi}}`, `{{gio_checkin}}`, `{{link_tai_lieu}}`, `{{hotline}}`.
+> `{{to_chuc_moi}}`, `{{gio_checkin}}`, `{{link_tai_lieu}}`, `{{hotline}}`, `{{email_lien_he}}` (từ `CONTACT_EMAIL`).
 > Khối **CHÂN THƯ** và **THÔNG TIN HỘI THẢO** dùng chung, định nghĩa ở cuối file.
 
 ---
@@ -150,6 +150,6 @@ Trân trọng,
 
 **BAN TỔ CHỨC HỘI THẢO**
 Khoa Quản lý Thể dục, Thể thao – Trường Đại học Thể dục Thể thao TP.HCM
-Email: act@viralsport.vn {{#hotline}}| Hotline: {{hotline}}{{/hotline}}
+Email: {{email_lien_he}} {{#hotline}}| Hotline: {{hotline}}{{/hotline}}
 
 <small>Đây là email tự động từ hệ thống đăng ký hội thảo. Vui lòng không chia sẻ mã QR cho người khác.</small>

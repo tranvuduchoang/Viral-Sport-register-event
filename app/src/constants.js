@@ -29,7 +29,7 @@ const EVENT = {
   organizer: 'Khoa Quản lý Thể dục, Thể thao – Trường Đại học Thể dục Thể thao TP.HCM',
   executor: 'Công ty TNHH Đầu tư và Phát triển Thể thao Việt Nam Viral Sport',
   missionCode: '14.2026/HĐKHCN-TDTT',
-  contactEmail: 'act@viralsport.vn',
+  contactEmail: process.env.CONTACT_EMAIL || 'act@viralsport.vn',
   date: '2026-12-25',
 };
 
