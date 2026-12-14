@@ -128,7 +128,7 @@ const TEMPLATES = {
     qr: true,
     subject: (g) => `[Thư mời] Hội thảo khoa học ngày 25/12/2026 — Kính mời ${g.salutation} ${g.full_name}`,
     body: (g) => `${greet(g)}
-      <p>Thực hiện kế hoạch triển khai nhiệm vụ khoa học và công nghệ cấp Bộ năm 2026–2027 (Mã số: ${esc(EVENT.missionCode)}), Khoa Quản lý Thể dục, Thể thao – Trường Đại học Thể dục Thể thao TP.HCM${
+      <p>Thực hiện kế hoạch triển khai nhiệm vụ khoa học và công nghệ cấp Bộ năm 2026–2027 (Mã số: ${esc(EVENT.missionCode)}), Khoa Quản lý Thể dục Thể thao – Trường Đại học Thể dục Thể thao TP.HCM${
         g.inviter_org_name ? ` phối hợp cùng <b>${esc(g.inviter_org_name)}</b>` : ''
       } <b>trân trọng kính mời ${esc(g.salutation)}</b> đến tham dự Hội thảo khoa học:</p>
       <p style="text-align:center;font-weight:bold;color:${C.blue};font-size:16px;line-height:1.5;margin:18px 8px">"${esc(EVENT.title.toUpperCase())}"</p>

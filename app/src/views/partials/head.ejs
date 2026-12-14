@@ -6,13 +6,17 @@
   <title><%= typeof title !== 'undefined' && title ? title + ' · ' : '' %>Hội thảo khoa học 25/12/2026</title>
   <meta name="robots" content="noindex">
   <link rel="icon" href="/img/logo-ush.png">
-  <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/site.css?v=20261214">
 </head>
 <body>
 <header class="brand">
   <div class="brand__logos">
-    <img src="/img/logo-ush.png" alt="Trường Đại học Thể dục Thể thao TP.HCM" class="brand__ush">
-    <img src="/img/logo-viralsport.png" alt="Viral Sport" class="brand__vs">
+    <%# Ảnh gốc: data/images/dvtt@300x.png. Trang form trên điện thoại dùng bản xếp hàng cho dễ đọc;
+        các trang khác (QR, thông báo) giữ dải ngang thấp để không đẩy mã QR xuống dưới màn hình. %>
+    <picture>
+      <% if (typeof stackLogos !== 'undefined' && stackLogos) { %><source media="(max-width: 700px)" srcset="/img/logo-don-vi-doc.webp"><% } %>
+      <img src="/img/logo-don-vi-ngang.webp" alt="Đơn vị tổ chức, đơn vị thực hiện, đối tác truyền thông và đối tác đồng hành của Hội thảo" class="brand__banner">
+    </picture>
   </div>
 </header>
 <main class="wrap">

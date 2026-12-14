@@ -44,7 +44,7 @@
 - [x] Viết runbook production theo hai server hiện có (Codex, 04/12)
 - [x] Chuyển FRP sang cổng nội bộ 6006; xin chứng chỉ IP và cấu hình Nginx HTTPS trên 6005; dry-run gia hạn đạt, timer systemd active (04/12). UFW 6005 vẫn chặn công khai.
 - [ ] Nếu dùng tên miền về sau: cấu hình DNS A + Nginx HTTPS cho `sukien.humanpsylab.com`
-- [ ] Cấu hình Gmail cá nhân tạm thời bằng App Password và kiểm tra gửi email thật
+- [x] Cấu hình Gmail cá nhân tạm thời bằng App Password và kiểm tra gửi email thật (04/12)
 - [ ] Chuyển sang SMTP act@viralsport.vn (SPF/DKIM) khi có quyền truy cập hộp thư
 - [ ] Deploy lên server, kiểm tra URL IP:6005 từ Internet và luồng thực tế; gắn WordPress khi có yêu cầu
 - [ ] Nhập dữ liệu thật (3 tổ chức, hotline) — tài liệu PDF đã có
@@ -77,6 +77,9 @@
 - **04/12/2026** — VPS đã có Nginx HTTPS nghe trên 6005, `nginx -t` đạt; UFW vẫn chặn 6005 và 6006 từ Internet. Khách hàng đã tạo Gmail App Password nhưng chưa điền lên home server. Codex cho chân thư email lấy `CONTACT_EMAIL` để không trỏ tới hộp thư `act@viralsport.vn` chưa sử dụng được; chưa kiểm tra gửi thật.
 - **04/12/2026** — Home server đã tạo `.env.production` quyền 600, đặt 4 secret và App Password Gmail, chép PDF đúng SHA-256; Compose production khởi động app/DB, DB Healthy, `/healthz` tại 18080 trả OK. VPS xác nhận FRP 6006 và Nginx HTTPS 6005 đều trả OK nội bộ. UFW vẫn chặn công khai; SMTP gửi thật và luồng đăng ký chưa kiểm tra. Certbot dry-run đầu tiên bị dừng khi đang chờ ngẫu nhiên 313 giây; cần chạy lại với tùy chọn bỏ chờ, rồi tạo timer gia hạn.
 - **04/12/2026** — Certbot dry-run lần hai với `--no-random-sleep-on-renew` báo tất cả gia hạn mô phỏng thành công. VPS đã tạo script gia hạn, service và timer systemd; timer `enabled`/`active`, service `Result=success`, `ExecMainStatus=0`. Cổng công khai 6005 vẫn chưa mở; SMTP và luồng thực tế chưa kiểm tra.
+- **04/12/2026** — SMTP Gmail cá nhân đã xác thực và gửi email kiểm tra thành công; home server có bản sao lưu ban đầu (DB + PDF). VPS mở UFW 6005, vẫn chặn FRP 6006; từ Internet HTTPS `/healthz` và trang đăng ký trả 200 với chứng chỉ hợp lệ. Theo yêu cầu khách hàng, giữ nguyên địa chỉ `act@viralsport.vn` trên các trang công khai; chưa kiểm tra luồng đăng ký/QR/check-in.
+- **14/12/2026** — Khách hàng yêu cầu 3 chỉnh sửa, Claude đã làm: (1) chân trang thêm "Đơn vị tổ chức:"; (2) tên khoa bỏ dấu phẩy → "Khoa Quản lý Thể dục Thể thao" ở form và cả 6 email (tên hội thảo "lĩnh vực thể dục, thể thao" giữ nguyên); (3) header các trang khách dùng dải logo đơn vị/đối tác từ `data/images/dvtt@300x.png` → `app/public/img/logo-don-vi-ngang.webp` (máy tính) và `logo-don-vi-doc.webp` (form trên điện thoại, xếp hàng). Đã dựng template và chụp trên Chrome ở 390/768/1366px, render đủ 6 email; chưa chạy smoke test vì Docker trên máy đang tắt. Đã đẩy lên nhánh `cap-nhat-logo-ten-don-vi`; **chưa gộp vào `main`, chưa đưa lên production.**
+- **14/12/2026** — Claude: từ máy này, `https://171.244.142.140:6005` (cả `/healthz`) bị quá thời gian chờ, trong khi cổng 80 của cùng máy chủ vẫn trả lời. Chưa rõ do UFW/Nginx trên VPS hay do mạng tại đây chặn cổng 6005 → cần kiểm tra từ mạng khác (4G) và trên VPS.
 
 ## Đề xuất
 - ~~Phân trang `/api/admin/emails`~~ — đã xử lý (03/12).
