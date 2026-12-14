@@ -26,7 +26,7 @@ const EVENT = {
   checkinTime: '07:30 – 08:00',
   venue: 'Hội trường S2.01, Trung tâm Khởi nghiệp sáng tạo TP.HCM (SIHUB)',
   address: '123 Trương Định, phường Xuân Hòa, TP.HCM',
-  organizer: 'Khoa Quản lý Thể dục, Thể thao – Trường Đại học Thể dục Thể thao TP.HCM',
+  organizer: 'Khoa Quản lý Thể dục Thể thao – Trường Đại học Thể dục Thể thao TP.HCM',
   executor: 'Công ty TNHH Đầu tư và Phát triển Thể thao Việt Nam Viral Sport',
   missionCode: '14.2026/HĐKHCN-TDTT',
   contactEmail: process.env.CONTACT_EMAIL || 'act@viralsport.vn',

@@ -70,7 +70,7 @@ Ban Tổ chức rất mong tiếp tục nhận được sự quan tâm, đồng 
 Kính gửi {{danh_xung}} **{{ho_ten}}**,
 {{chuc_vu}} — {{don_vi}}
 
-Thực hiện kế hoạch triển khai nhiệm vụ khoa học và công nghệ cấp Bộ năm 2026–2027 (Mã số: 14.2026/HĐKHCN-TDTT), Khoa Quản lý Thể dục, Thể thao – Trường Đại học Thể dục Thể thao TP.HCM phối hợp cùng {{to_chuc_moi}} **trân trọng kính mời {{danh_xung}}** đến tham dự Hội thảo khoa học:
+Thực hiện kế hoạch triển khai nhiệm vụ khoa học và công nghệ cấp Bộ năm 2026–2027 (Mã số: 14.2026/HĐKHCN-TDTT), Khoa Quản lý Thể dục Thể thao – Trường Đại học Thể dục Thể thao TP.HCM phối hợp cùng {{to_chuc_moi}} **trân trọng kính mời {{danh_xung}}** đến tham dự Hội thảo khoa học:
 
 **"MÔ HÌNH KHỞI NGHIỆP ĐỔI MỚI SÁNG TẠO CHO SINH VIÊN TẠI CÁC CƠ SỞ ĐÀO TẠO LĨNH VỰC THỂ DỤC, THỂ THAO THUỘC BỘ VĂN HÓA, THỂ THAO VÀ DU LỊCH"**
 
@@ -142,14 +142,14 @@ Kính chúc {{danh_xung}} có một buổi hội thảo bổ ích, nhiều kết
 ### THÔNG TIN HỘI THẢO
 > 🕗 **Thời gian:** 07:30 – 12:00, thứ Sáu ngày 25/12/2026 (đón tiếp từ 07:30)
 > 📍 **Địa điểm:** Hội trường S2.01, Trung tâm Khởi nghiệp sáng tạo TP.HCM (SIHUB), 123 Trương Định, phường Xuân Hòa, TP.HCM
-> 🏛 **Đơn vị tổ chức:** Khoa Quản lý Thể dục, Thể thao – Trường Đại học Thể dục Thể thao TP.HCM
+> 🏛 **Đơn vị tổ chức:** Khoa Quản lý Thể dục Thể thao – Trường Đại học Thể dục Thể thao TP.HCM
 > 🤝 **Đơn vị thực hiện:** Công ty TNHH Đầu tư và Phát triển Thể thao Việt Nam Viral Sport
 
 ### CHÂN THƯ
 Trân trọng,
 
 **BAN TỔ CHỨC HỘI THẢO**
-Khoa Quản lý Thể dục, Thể thao – Trường Đại học Thể dục Thể thao TP.HCM
+Khoa Quản lý Thể dục Thể thao – Trường Đại học Thể dục Thể thao TP.HCM
 Email: {{email_lien_he}} {{#hotline}}| Hotline: {{hotline}}{{/hotline}}
 
 <small>Đây là email tự động từ hệ thống đăng ký hội thảo. Vui lòng không chia sẻ mã QR cho người khác.</small>

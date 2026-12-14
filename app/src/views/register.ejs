@@ -1,4 +1,4 @@
-<%- include('partials/head', { title: mode === 'walkin' ? 'Đăng ký tại chỗ' : 'Đăng ký tham dự' }) %>
+<%- include('partials/head', { title: mode === 'walkin' ? 'Đăng ký tại chỗ' : 'Đăng ký tham dự', stackLogos: true }) %>
 <%
   const v = values || {};
   const asArr = (x) => Array.isArray(x) ? x : (x ? [x] : []);

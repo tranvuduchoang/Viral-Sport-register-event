@@ -8,7 +8,7 @@
 - **Tên:** Hội thảo khoa học "Mô hình khởi nghiệp đổi mới sáng tạo cho sinh viên tại các cơ sở đào tạo lĩnh vực thể dục, thể thao thuộc Bộ Văn hóa, Thể thao và Du lịch"
 - **Thời gian:** 7:30 – 12:00, thứ Sáu ngày 25/12/2026 (đón tiếp & check-in 07:30–08:00)
 - **Địa điểm:** Hội trường S2.01, Trung tâm Khởi nghiệp sáng tạo TP.HCM (SIHUB), 123 Trương Định, phường Xuân Hòa, TP.HCM
-- **Đơn vị tổ chức:** Khoa Quản lý Thể dục, Thể thao – Trường Đại học Thể dục Thể thao TP.HCM
+- **Đơn vị tổ chức:** Khoa Quản lý Thể dục Thể thao – Trường Đại học Thể dục Thể thao TP.HCM
 - **Đơn vị thực hiện:** Công ty TNHH Đầu tư và Phát triển Thể thao Việt Nam Viral Sport
 - **Email gửi đi:** tạm dùng tranvuduchoanghoang@gmail.com theo yêu cầu khách hàng ngày 04/12/2026; khi có quyền truy cập hộp thư thì chuyển về act@viralsport.vn. Tên hiển thị "Ban Tổ chức Hội thảo".
 - **Website hiện có:** viralsport.vn (WordPress)
