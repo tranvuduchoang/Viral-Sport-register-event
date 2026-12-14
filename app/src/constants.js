@@ -2,7 +2,7 @@
 
 const SALUTATIONS = ['Ông', 'Bà'];
 
-const CHANNELS = ['Facebook', 'Website', 'Email mời', 'Nhà trường', 'Bạn bè – đồng nghiệp', 'Khác'];
+const CHANNELS = ['Facebook', 'Website', 'Email mời', 'Nhà trường', 'Bạn bè – đồng nghiệp', 'Báo chí', 'Khác'];
 
 // 5 nhóm chủ đề trọng tâm (HTKH.pptx, slide 4)
 const INTERESTS = [

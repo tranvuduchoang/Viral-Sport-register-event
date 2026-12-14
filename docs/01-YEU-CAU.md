@@ -35,7 +35,7 @@
 | Chức vụ | Có | text |
 | Số điện thoại | Có | text, chuẩn hoá số VN |
 | Email | Có | email, **duy nhất** (không trùng) |
-| Biết đến hội thảo qua kênh nào | Có | chọn nhiều: Facebook / Website / Email mời / Nhà trường / Bạn bè – đồng nghiệp / Khác (ô ghi rõ) |
+| Biết đến hội thảo qua kênh nào | Có | chọn nhiều: Facebook / Website / Email mời / Nhà trường / Bạn bè – đồng nghiệp / Báo chí (bổ sung 14/12, để BTC bố trí chỗ riêng) / Khác (ô ghi rõ) |
 | Nội dung quan tâm | Có | chọn nhiều: 5 nhóm chủ đề ở trên + Khác (ô ghi rõ) |
 | Đồng ý xử lý dữ liệu cá nhân (NĐ 13/2023) | Có | checkbox |
 
