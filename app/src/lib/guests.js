@@ -67,6 +67,7 @@ async function getGuest(id) {
 }
 
 async function findByEmail(client, email) {
+  if (!email) return undefined;
   const { rows } = await client.query(`${GUEST_SELECT} WHERE lower(g.email) = lower($1)`, [email]);
   return rows[0];
 }
@@ -154,7 +155,7 @@ async function registerPublic(input, ip) {
 
 // ---------- Khách mời BTC ----------
 async function createInvited(input, userId, sendEmail = true) {
-  const { data, errors } = validateGuest(input);
+  const { data, errors } = validateGuest(input, { invitedOptional: true });
   const orgId = Number(input.inviter_org_id);
   if (!Number.isInteger(orgId) || orgId <= 0) errors.inviter_org_id = 'Vui lòng chọn tổ chức mời';
   assertValid(errors);
@@ -173,7 +174,7 @@ async function createInvited(input, userId, sendEmail = true) {
     }
     if (await findByEmail(client, data.email)) throw new AppError(409, 'EMAIL_EXISTS', 'Email này đã có trong danh sách');
     const gid = await insertGuest(client, 'invited', 'approved', data, { inviter_org_id: orgId, approved_by: userId });
-    if (sendEmail) await mailer.enqueue(client, gid, 'invite', data.email);
+    if (sendEmail && data.email) await mailer.enqueue(client, gid, 'invite', data.email);
     return gid;
   });
   return getGuest(id);
@@ -366,7 +367,9 @@ async function listAll(f = {}) {
 
 // ---------- Sửa / xoá ----------
 async function update(id, patch) {
-  const { data, errors } = validateGuest(patch, { partial: true });
+  const cur = (await db.query('SELECT type FROM guests WHERE id = $1', [id])).rows[0];
+  if (!cur) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy khách');
+  const { data, errors } = validateGuest(patch, { partial: true, invitedOptional: cur.type === 'invited' });
   if (Object.prototype.hasOwnProperty.call(patch, 'inviter_org_id')) {
     const v = patch.inviter_org_id === null || patch.inviter_org_id === '' ? null : Number(patch.inviter_org_id);
     if (v !== null && !(Number.isInteger(v) && v > 0)) errors.inviter_org_id = 'Tổ chức mời không hợp lệ';
@@ -464,6 +467,7 @@ async function queueReminders() {
     const { rows } = await client.query(
       `UPDATE guests SET reminder_sent_at = now()
        WHERE status = 'approved' AND type IN ('public','invited') AND reminder_sent_at IS NULL AND checked_in_at IS NULL
+         AND email IS NOT NULL
        RETURNING id, email`
     );
     for (const r of rows) await mailer.enqueue(client, r.id, 'reminder', r.email);
@@ -471,7 +475,75 @@ async function queueReminders() {
   });
 }
 
+// ---------- Import khách mời từ Excel ----------
+const MAX_IMPORT_ROWS = 1000;
+
+/**
+ * rows: [{ row, data }] từ excel.parseInvited. Kiểm tra TẤT CẢ dòng trước (báo đủ lỗi mỗi dòng),
+ * dryRun = true -> chỉ trả kết quả kiểm tra, không tạo khách / không gửi thư.
+ * defaultOrgId: tổ chức mời dùng cho dòng để trống cột "Tổ chức mời".
+ */
+async function importInvited(rows, { defaultOrgId = null, dryRun = false, sendEmail = true, userId = null } = {}) {
+  if (rows.length > MAX_IMPORT_ROWS) throw new AppError(400, 'TOO_MANY_ROWS', `File có ${rows.length} dòng, tối đa ${MAX_IMPORT_ROWS} dòng mỗi lần`);
+  const orgs = (await db.query('SELECT id, name, quota FROM organizations')).rows;
+  const byName = new Map(orgs.map((o) => [o.name.trim().toLowerCase(), o]));
+  let defaultOrg = null;
+  if (defaultOrgId !== null) {
+    defaultOrg = orgs.find((o) => o.id === defaultOrgId);
+    if (!defaultOrg) throw new AppError(400, 'ORG_NOT_FOUND', 'Tổ chức mời mặc định không tồn tại');
+  }
+  const s = await getSettings();
+  const counts = (await db.query(`SELECT inviter_org_id, count(*)::int AS n FROM guests WHERE type = 'invited' GROUP BY inviter_org_id`)).rows;
+  let invitedTotal = counts.reduce((sum, r) => sum + r.n, 0);
+  const perOrg = new Map(counts.map((r) => [r.inviter_org_id, r.n]));
+
+  const checked = rows.map(({ row, data: raw }) => ({ row, raw, ...validateGuest(raw, { invitedOptional: true }) }));
+  const fileEmails = [...new Set(checked.map((c) => c.data.email).filter(Boolean))];
+  const taken = new Set((await db.query('SELECT lower(email) AS e FROM guests WHERE lower(email) = ANY($1)', [fileEmails])).rows.map((r) => r.e));
+  const seen = new Map();
+
+  const results = checked.map(({ row, raw, data, errors }) => {
+    const msgs = Object.values(errors);
+    const orgName = String(raw.inviter_org || '').trim();
+    const org = orgName ? byName.get(orgName.toLowerCase()) : defaultOrg;
+    if (!org) msgs.push(orgName ? `Tổ chức mời "${orgName}" không tồn tại` : 'Thiếu tổ chức mời (điền cột "Tổ chức mời" hoặc chọn tổ chức mời mặc định)');
+    if (data.email && !errors.email) {
+      if (taken.has(data.email)) msgs.push('Email đã có trong hệ thống');
+      else if (seen.has(data.email)) msgs.push(`Email trùng với dòng ${seen.get(data.email)}`);
+      else seen.set(data.email, row);
+    }
+    if (!msgs.length) {
+      if (invitedTotal >= s.max_invited) msgs.push(`Vượt giới hạn ${s.max_invited} khách mời (có thể tăng trong Cài đặt)`);
+      else if (org.quota !== null && (perOrg.get(org.id) || 0) >= org.quota) msgs.push(`${org.name} đã dùng hết hạn mức ${org.quota} khách mời`);
+      else { invitedTotal++; perOrg.set(org.id, (perOrg.get(org.id) || 0) + 1); }
+    }
+    return { row, data, org, msgs };
+  });
+
+  let created = 0;
+  if (!dryRun) {
+    for (const r of results.filter((x) => !x.msgs.length)) {
+      try {
+        await createInvited({ ...r.data, inviter_org_id: r.org.id }, userId, sendEmail);
+        created++;
+      } catch (err) {
+        if (!err.status) throw err;
+        r.msgs.push(err.message); // vd có người khác vừa thêm cùng email
+      }
+    }
+  }
+  const ok = results.filter((r) => !r.msgs.length);
+  return {
+    dry_run: dryRun,
+    total: rows.length,
+    valid: ok.length, // dry_run: số dòng sẽ được tạo; import: số dòng đã tạo (= created)
+    created,
+    without_email: ok.filter((r) => !r.data.email).length,
+    skipped: results.filter((r) => r.msgs.length).map((r) => ({ row: r.row, error: r.msgs.join('; '), errors: r.msgs })),
+  };
+}
+
 module.exports = {
-  AppError, serialize, getGuest, findGuestByEmail, registrationState, registerPublic, createInvited, createWalkin,
+  AppError, importInvited, serialize, getGuest, findGuestByEmail, registrationState, registerPublic, createInvited, createWalkin,
   approve, reject, checkIn, scan, undoCheckin, search, list, listAll, update, remove, stats, summary, queueReminders,
 };

@@ -52,7 +52,7 @@ function renderList() {
         openGuest(g.id);
       });
       const name = el('td'); name.append(openButton(g));
-      tr.append(selection, el('td', '', g.code), name, el('td', '', g.organization), el('td', '', g.position), el('td', '', g.phone), el('td', '', g.email));
+      tr.append(selection, el('td', '', g.code), name, el('td', '', g.organization || '—'), el('td', '', g.position || '—'), el('td', '', g.phone || '—'), el('td', '', g.email || '—'));
       const type = el('td'); type.append(badge(g.type, typeName)); const status = el('td'); status.append(badge(g.status));
       tr.append(type, status, el('td', '', dateTime(g.checked_in_at))); return tr;
     }));
@@ -85,11 +85,11 @@ async function load() {
   } catch (error) { if (request === state.request) report(notice, error); }
 }
 function detailField(label, value) {
-  const wrapper = el('div'); wrapper.append(el('dt', '', label), el('dd', '', value ?? '—')); return wrapper;
+  const wrapper = el('div'); wrapper.append(el('dt', '', label), el('dd', '', value || '—')); return wrapper;
 }
-function addInput(grid, label, name, value, kind = 'text') {
+function addInput(grid, label, name, value, kind = 'text', required = false) {
   const wrap = el('label', '', label); const input = el('input'); input.name = name; input.type = kind; input.value = value || '';
-  if (kind === 'email') input.required = true;
+  input.required = required;
   wrap.append(input); grid.append(wrap);
 }
 function renderDetail(data) {
@@ -97,6 +97,7 @@ function renderDetail(data) {
   document.getElementById('guest-title').textContent = `${g.salutation} ${g.full_name} · ${g.code}`;
   const info = el('dl', 'detail-list');
   for (const [label, value] of [
+    ['Số điện thoại', g.phone], ['Email', g.email],
     ['Loại', typeName[g.type]], ['Trạng thái', statusName[g.status]], ['Tổ chức mời', g.inviter_org?.name],
     ['Kênh biết đến', (g.channels || []).join(', ')], ['Kênh khác', g.channel_other],
     ['Nội dung quan tâm', (g.interests || []).join(', ')], ['Nội dung khác', g.interest_other],
@@ -113,7 +114,7 @@ function renderDetail(data) {
   for (const [label, name, kind] of [
     ['Họ và tên', 'full_name'], ['Đơn vị', 'organization'], ['Chức vụ', 'position'],
     ['Số điện thoại', 'phone', 'tel'], ['Email', 'email', 'email']
-  ]) addInput(grid, label, name, g[name], kind);
+  ]) addInput(grid, label, name, g[name], kind, kind === 'email' && g.type !== 'invited');
   if (g.type === 'invited') {
     const org = el('label', '', 'Tổ chức mời'); const select = el('select'); select.name = 'inviter_org_id';
     for (const item of window.guestOrganizations || []) { const opt = el('option', '', item.name); opt.value = item.id; select.append(opt); }
@@ -135,11 +136,14 @@ function renderDetail(data) {
     const opt = el('option', '', name); opt.value = value; template.append(opt);
   }
   const resend = el('button', 'secondary', 'Gửi lại email'); resend.type = 'button';
+  resend.disabled = !g.email;
   resend.addEventListener('click', () => busy(resend, async () => {
+    if (!g.email) return;
     if (!confirm(`Gửi email ${template.selectedOptions[0].textContent} cho ${g.email}?`)) return;
     try { await adminApi(`/guests/${g.id}/resend`, { method: 'POST', body: { template: template.value } }); report(detailNotice, 'Đã yêu cầu gửi lại email.', true); }
     catch (error) { report(detailNotice, error); }
   })); actions.append(template, resend);
+  if (!g.email) actions.append(el('small', 'muted', 'Khách chưa có email'));
   if (g.checked_in_at) {
     const undo = el('button', 'secondary', 'Huỷ check-in'); undo.type = 'button';
     undo.addEventListener('click', () => busy(undo, async () => {
@@ -153,7 +157,7 @@ function renderDetail(data) {
   else for (const email of data.emails) {
     const reason = email.last_error ? ` · ${email.status === 'skipped' ? 'Lý do' : 'Lỗi'}: ${email.last_error}` : '';
     const summary = `${email.template} · ${emailName[email.status] || email.status} · ` +
-      `${dateTime(email.created_at)} · ${email.to_email}${reason}`;
+      `${dateTime(email.created_at)} · ${email.to_email || '—'}${reason}`;
     emailList.append(el('div', 'guest-card', summary));
   }
   const danger = el('div', 'danger-zone'); const del = el('button', 'danger', 'Xoá khách'); del.type = 'button';

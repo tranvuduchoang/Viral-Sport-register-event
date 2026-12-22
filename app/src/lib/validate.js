@@ -19,6 +19,8 @@ function normalizePhone(v) {
   let p = String(v || '').replace(/[\s.\-()]/g, '');
   if (p.startsWith('+84')) p = '0' + p.slice(3);
   else if (p.startsWith('84') && p.length === 11) p = '0' + p.slice(2);
+  // Excel lưu SĐT dạng số làm mất số 0 đầu: 908176270 -> 0908176270
+  else if (/^[35789]\d{8}$/.test(p)) p = '0' + p;
   return p;
 }
 
@@ -32,10 +34,11 @@ function isValidPhone(p) {
  * opts.requireSurvey: bắt buộc kênh + nội dung quan tâm (form public)
  * opts.requireConsent: bắt buộc tick đồng ý
  * opts.partial: chỉ kiểm tra trường có mặt (PATCH)
+ * opts.invitedOptional: khách mời BTC được để trống đơn vị, chức vụ, email, SĐT (khách chốt 22/12/2026); email trống -> null
  * Trả về { data, errors } — errors: { field: message }
  */
 function validateGuest(input, opts = {}) {
-  const { requireSurvey = false, requireConsent = false, partial = false } = opts;
+  const { requireSurvey = false, requireConsent = false, partial = false, invitedOptional = false } = opts;
   const errors = {};
   const data = {};
   const has = (k) => !partial || Object.prototype.hasOwnProperty.call(input, k);
@@ -50,19 +53,20 @@ function validateGuest(input, opts = {}) {
   }
   if (has('organization')) {
     data.organization = str(input.organization, 200);
-    if (!data.organization) errors.organization = 'Vui lòng nhập đơn vị công tác';
+    if (!data.organization && !invitedOptional) errors.organization = 'Vui lòng nhập đơn vị công tác';
   }
   if (has('position')) {
     data.position = str(input.position, 120);
-    if (!data.position) errors.position = 'Vui lòng nhập chức vụ';
+    if (!data.position && !invitedOptional) errors.position = 'Vui lòng nhập chức vụ';
   }
   if (has('phone')) {
     data.phone = normalizePhone(input.phone);
-    if (!isValidPhone(data.phone)) errors.phone = 'Số điện thoại không hợp lệ (VD: 0901234567; số nước ngoài ghi dạng +mã quốc gia)';
+    if (!(invitedOptional && !data.phone) && !isValidPhone(data.phone)) errors.phone = 'Số điện thoại không hợp lệ (VD: 0901234567; số nước ngoài ghi dạng +mã quốc gia)';
   }
   if (has('email')) {
     data.email = str(input.email, 160).toLowerCase();
-    if (!EMAIL_RE.test(data.email)) errors.email = 'Email không hợp lệ';
+    if (invitedOptional && !data.email) data.email = null;
+    else if (!EMAIL_RE.test(data.email)) errors.email = 'Email không hợp lệ';
   }
 
   if (has('channels') || requireSurvey) {

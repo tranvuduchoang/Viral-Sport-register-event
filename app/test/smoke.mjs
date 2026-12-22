@@ -2,6 +2,8 @@
 // Chạy: node app/test/smoke.mjs   (BASE=http://localhost:8080 MAILPIT=http://localhost:8025)
 // CẢNH BÁO: tạo dữ liệu thật trong DB — chỉ chạy trên môi trường demo/test.
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const ExcelJS = createRequire(new URL('../package.json', import.meta.url))('exceljs');
 
 const BASE = process.env.BASE || 'http://localhost:8080';
 const MAILPIT = process.env.MAILPIT || 'http://localhost:8025';
@@ -15,7 +17,8 @@ function client() {
     const headers = { cookie };
     let payload;
     if (body !== undefined) {
-      if (form) {
+      if (body instanceof FormData) payload = body;
+      else if (form) {
         const p = new URLSearchParams();
         for (const [k, v] of Object.entries(body)) (Array.isArray(v) ? v : [v]).forEach((x) => p.append(k, x));
         payload = p;
@@ -161,8 +164,12 @@ r = await pub.req('GET', `/qr/${qrToken}`);
 assert.equal(r.status, 200); assert.match(r.data, /data:image\/png/); ok('trang xem lại QR');
 r = await staff.req('POST', '/api/checkin/scan', { token: `VSHT:${qrToken}` });
 assert.equal(r.data.result, 'ok'); assert.equal(r.data.guest.id, g1.id); ok('quét QR -> check-in');
-await sleep(3000);
-const docsMail = (await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent('to:' + p1.email + ' subject:"Tài liệu"')}`)).json()).messages;
+// Email #6 kèm PDF vài MB, có thể xếp hàng sau email khác -> dò tối đa 20 giây thay vì chờ cố định
+let docsMail = [];
+for (let i = 0; i < 20 && !docsMail.length; i++) {
+  await sleep(1000);
+  docsMail = (await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent('to:' + p1.email + ' subject:"Tài liệu"')}`)).json()).messages;
+}
 assert.ok(docsMail.length >= 1); ok('email #6 tài liệu sau check-in');
 
 console.log('Thống kê & Excel');
@@ -176,5 +183,60 @@ r = await admin.req('GET', '/api/admin/documents');
 assert.equal(r.status, 200); ok(`danh sách tài liệu (${r.data.items.map((f) => f.name).join(', ') || 'trống'})`);
 r = await admin.req('POST', '/api/admin/documents/resend', {});
 assert.equal(r.status, 200); ok(`gửi bù tài liệu (${r.data.queued})`);
+
+console.log('Import khách mời (22/12: kiểm tra trước, báo đủ lỗi, cho phép thiếu email/SĐT)');
+const stamp = Date.now();
+r = await admin.req('POST', '/api/admin/organizations', { name: `Tổ chức Import ${stamp}`, quota: null });
+assert.equal(r.status, 201); const org2 = r.data.organization;
+const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet('Khách mời');
+ws.addRow(['Danh xưng (Ông/Bà)', 'Họ và tên', 'Đơn vị công tác', 'Chức vụ', 'Số điện thoại', 'Email', 'Tổ chức mời', 'Ghi chú']);
+ws.addRow(['Ông', `Import Đủ ${stamp}`, 'Đơn vị A', 'Chức vụ A', '0905000001', `imp1.${stamp}@example.com`, org2.name, '']); // 2: hợp lệ
+ws.addRow(['Bà', `Import Không Email ${stamp}`, 'Đơn vị B', 'Chức vụ B', '', '', '', 'Đối tác']);                       // 3: thiếu email/SĐT, trống tổ chức
+ws.addRow(['Ông', `Import Mất Số 0 ${stamp}`, 'Đơn vị C', 'Chức vụ C', 908176270, `imp3.${stamp}@example.com`, '', '']); // 4: SĐT dạng số
+ws.addRow(['Ông', `Import Nhiều Lỗi ${stamp}`, 'Đơn vị D', 'Chức vụ D', '', 'khong-phai-email', 'Tổ chức Không Có', '']); // 5: 2 lỗi
+ws.addRow(['Bà', `Import Trùng File ${stamp}`, 'Đơn vị E', 'Chức vụ E', '', `IMP1.${stamp}@example.com`, org2.name, '']); // 6: trùng dòng 2
+ws.addRow(['Bà', `Import Trùng DB ${stamp}`, 'Đơn vị F', 'Chức vụ F', '', inv.email, org2.name, '']);                     // 7: email đã có
+ws.addRow(['', `Import Thiếu Đơn Vị ${stamp}`, '', '', '', '', '', '']);                                  // 8: thiếu danh xưng (đơn vị/chức vụ trống được)
+ws.addRow(['Bà', `Import Chỉ Có Tên ${stamp}`, '', '', '', '', '', '']);                                // 9: chỉ danh xưng + tên → hợp lệ
+const xlsx = Buffer.from(await wb.xlsx.writeBuffer());
+const importForm = (extra) => {
+  const f = new FormData();
+  f.append('file', new Blob([xlsx]), 'khach-moi.xlsx'); f.append('send_email', 'true');
+  for (const [k, v] of Object.entries(extra)) f.append(k, v);
+  return f;
+};
+r = await admin.req('POST', '/api/admin/invited/import', importForm({ dry_run: 'true' }));
+assert.equal(r.status, 200); assert.equal(r.data.dry_run, true); assert.equal(r.data.total, 8); assert.equal(r.data.created, 0);
+assert.equal(r.data.valid, 1); assert.match(r.data.skipped.find((x) => x.row === 3).error, /Thiếu tổ chức mời/);
+ok('kiểm tra file không có tổ chức mặc định: dòng trống tổ chức bị báo lỗi, không tạo khách');
+r = await admin.req('POST', '/api/admin/invited/import', importForm({ dry_run: 'true', default_org_id: String(org2.id) }));
+assert.equal(r.data.valid, 4); assert.equal(r.data.without_email, 2); assert.equal(r.data.created, 0);
+const row = (n) => r.data.skipped.find((x) => x.row === n);
+assert.equal(row(5).errors.length, 2); assert.match(row(8).error, /danh xưng/); assert.equal(row(8).errors.length, 1); assert.match(row(5).error, /Email không hợp lệ/); assert.match(row(5).error, /không tồn tại/);
+assert.match(row(6).error, /trùng với dòng 2/); assert.match(row(7).error, /đã có trong hệ thống/);
+ok('kiểm tra file có tổ chức mặc định: báo đủ lỗi mỗi dòng, email trùng file/hệ thống');
+r = await admin.req('GET', `/api/admin/guests?q=${encodeURIComponent(`Import Đủ ${stamp}`)}`);
+assert.equal(r.data.items.length, 0); ok('kiểm tra file không tạo khách');
+r = await admin.req('POST', '/api/admin/invited/import', importForm({ default_org_id: String(org2.id) }));
+assert.equal(r.status, 200); assert.equal(r.data.created, 4); assert.equal(r.data.valid, 4); assert.equal(r.data.skipped.length, 4);
+ok('import tạo đúng 4 khách hợp lệ (kể cả khách chỉ có danh xưng + họ tên)');
+r = await admin.req('GET', `/api/admin/guests?q=${encodeURIComponent(`Import Mất Số 0 ${stamp}`)}`);
+assert.equal(r.data.items[0].phone, '0908176270'); ok('tự thêm số 0 cho SĐT bị Excel đổi thành số');
+r = await admin.req('GET', `/api/admin/guests?q=${encodeURIComponent(`Import Không Email ${stamp}`)}`);
+const noMail = r.data.items[0];
+assert.equal(noMail.email, null); assert.equal(noMail.phone, ''); assert.equal(noMail.inviter_org.id, org2.id); assert.equal(noMail.status, 'approved');
+r = await admin.req('GET', `/api/admin/guests/${noMail.id}`);
+assert.equal(r.data.emails.length, 0); ok('khách mời không email: tạo được, dùng tổ chức mặc định, không xếp hàng email');
+r = await admin.req('POST', `/api/admin/guests/${noMail.id}/resend`, { template: 'invite' });
+assert.equal(r.status, 409); assert.equal(r.data.code, 'NO_EMAIL'); ok('gửi lại email cho khách không email bị chặn rõ ràng');
+r = await staff.req('POST', `/api/checkin/guests/${noMail.id}`, {});
+assert.equal(r.data.result, 'ok'); ok('check-in thủ công khách không email (không lỗi gửi tài liệu)');
+r = await admin.req('POST', '/api/admin/invited', { ...person(30), email: '', phone: '', inviter_org_id: org2.id });
+assert.equal(r.status, 201); assert.equal(r.data.guest.email, null);
+r = await admin.req('PATCH', `/api/admin/guests/${r.data.guest.id}`, { email: `bosung.${stamp}@example.com` });
+assert.equal(r.status, 200); assert.equal(r.data.guest.email, `bosung.${stamp}@example.com`);
+ok('nhập tay khách mời không email, bổ sung email sau');
+r = await admin.req('PATCH', `/api/admin/guests/${g1.id}`, { email: '' });
+assert.equal(r.status, 400); ok('khách đăng ký online vẫn bắt buộc email');
 
 console.log(`\nTất cả ${passed} kiểm tra đều đạt.`);

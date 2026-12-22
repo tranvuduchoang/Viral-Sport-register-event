@@ -108,9 +108,11 @@ async function invitedTemplate(orgNames) {
   [
     'HƯỚNG DẪN NHẬP KHÁCH MỜI',
     '1. Nhập mỗi khách một dòng ở sheet "Khách mời", bắt đầu từ dòng 2 (có thể xoá dòng ví dụ).',
-    '2. Danh xưng: Ông hoặc Bà. Các cột Họ tên, Đơn vị, Chức vụ, SĐT, Email, Tổ chức mời là bắt buộc.',
-    '3. "Tổ chức mời" phải trùng tên tổ chức đã tạo trong trang Khách mời BTC: ' + (orgNames.join(', ') || '(chưa có tổ chức)'),
-    '4. Email không được trùng với khách đã có trong hệ thống.',
+    '2. Bắt buộc: Danh xưng (Ông hoặc Bà) và Họ tên.',
+    '3. Đơn vị công tác, Chức vụ, SĐT, Email có thể để trống. Khách không có email sẽ KHÔNG nhận thư mời / mã QR; ngày sự kiện nhân viên tìm theo tên để check-in thủ công.',
+    '4. "Tổ chức mời" phải trùng tên tổ chức đã tạo trong trang Khách mời BTC: ' + (orgNames.join(', ') || '(chưa có tổ chức)') + '. Có thể để trống nếu chọn "Tổ chức mời mặc định" khi import.',
+    '5. Email không được trùng với khách đã có trong hệ thống hoặc trùng giữa các dòng.',
+    '6. Nên bấm "Kiểm tra file" trước để xem lỗi; chỉ khi bấm "Import" hệ thống mới tạo khách và gửi thư mời.',
   ].forEach((t, i) => { help.getCell(`A${i + 1}`).value = t; if (!i) help.getCell('A1').font = { bold: true, size: 14 }; });
   return wb.xlsx.writeBuffer();
 }

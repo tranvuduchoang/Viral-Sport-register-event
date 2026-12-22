@@ -34,8 +34,8 @@ Không dùng framework build (không React/Vite). JS thuần ES2020, có thể d
   "full_name": "Nguyễn Văn A",
   "organization": "Trường ĐH ...",   // Đơn vị công tác
   "position": "Giảng viên",          // Chức vụ
-  "phone": "0901234567",
-  "email": "a@example.com",
+  "phone": "0901234567",            // khách mời BTC có thể "" (từ 22/12/2026)
+  "email": "a@example.com",          // khách mời BTC có thể null = chưa có email → không gửi được thư
   "channels": ["Facebook", "Khác"],
   "channel_other": "Hội nhóm Zalo",
   "interests": ["Mô hình khởi nghiệp, vườn ươm, Living Lab và hệ sinh thái Tứ giác"],
@@ -69,14 +69,24 @@ Hằng số lựa chọn: `GET /api/options` (không cần đăng nhập) →
   (chỉ áp dụng cho type `public`; kiểm tra giới hạn 150 trong transaction; gửi Email #2)
 - `POST /guests/reject` body `{ "ids": [...], "send_email": true }` → như trên (gửi Email #3 nếu `send_email` và cấu hình cho phép)
 - `POST /guests/:id/resend` body `{ "template": "confirm"|"invite"|"received"|"reminder"|"docs" }` → `{ "ok": true }`
+  (409 `NO_EMAIL` nếu khách chưa có email)
 - `POST /guests/:id/undo-checkin` → `{ "guest": Guest }`
 
 ### Khách mời BTC
-- `POST /invited` body `{ salutation, full_name, organization, position, phone, email, inviter_org_id, note?, send_email?: true }` → `{ "guest": Guest }`
-  (tự động `approved`, kiểm tra giới hạn 50 & hạn mức tổ chức; gửi Email #4)
+- `POST /invited` body `{ salutation, full_name, organization?, position?, phone?, email?, inviter_org_id, note?, send_email?: true }` → `{ "guest": Guest }`
+  (tự động `approved`, kiểm tra giới hạn 50 & hạn mức tổ chức; gửi Email #4 **nếu có email**).
+  Từ 22/12/2026: `organization`, `position`, `phone`, `email` của khách mời được để trống (khách không nhận thư/QR, check-in thủ công theo tên).
+  `PATCH /guests/:id` với khách mời cũng cho phép để trống các trường này.
 - `GET /invited/template.xlsx` → file mẫu import
-- `POST /invited/import` multipart field `file` (.xlsx), field `send_email` ("true"/"false")
-  → `{ "created": 10, "skipped": [{ "row": 5, "error": "Email trùng" }] }`
+- `POST /invited/import` multipart: `file` (.xlsx), `send_email` ("true"/"false"),
+  `dry_run` ("true" = chỉ kiểm tra, không tạo khách / không gửi thư; mặc định "false"),
+  `default_org_id` (id tổ chức mời dùng cho dòng để trống cột "Tổ chức mời"; tuỳ chọn)
+  → `{ "dry_run": false, "total": 71, "valid": 65, "created": 65, "without_email": 40,
+       "skipped": [{ "row": 5, "error": "Email không hợp lệ; Thiếu tổ chức mời (...)", "errors": ["Email không hợp lệ", "Thiếu tổ chức mời (...)"] }] }`
+  - Kiểm tra **mọi dòng** trước, mỗi dòng báo **đủ lỗi** (`errors`), `error` = các lỗi nối bằng "; ".
+  - `valid` = số dòng hợp lệ (dry_run: sẽ được tạo; import: đã tạo). `without_email` = số dòng hợp lệ không có email (sẽ không nhận thư mời).
+  - Dòng hợp lệ được tạo, dòng lỗi bị bỏ qua (giống trước). SĐT bị Excel mất số 0 đầu (9 chữ số) được tự thêm số 0.
+  - Lỗi có thể gặp: thiếu/không hợp lệ trường, tổ chức không tồn tại, email đã có trong hệ thống, email trùng dòng khác, vượt giới hạn khách mời / hạn mức tổ chức.
 
 ### Tổ chức mời
 - `GET /organizations` → `{ "items": [{ "id", "name", "quota": null|number, "invited_count", "checked_in_count" }] }`
