@@ -45,20 +45,21 @@
             </label>
             <label>
               Đơn vị công tác
-              <input name="organization" required maxlength="200">
+              <input name="organization" maxlength="200">
             </label>
             <label>
               Chức vụ
-              <input name="position" required maxlength="200">
+              <input name="position" maxlength="200">
             </label>
             <label>
               Số điện thoại
-              <input name="phone" required inputmode="tel" maxlength="20">
+              <input name="phone" inputmode="tel" maxlength="20">
             </label>
             <label>
               Email
-              <input name="email" type="email" required maxlength="254">
+              <input name="email" type="email" maxlength="254">
             </label>
+            <small>Đơn vị, chức vụ, SĐT, email có thể để trống. Khách không có email sẽ không nhận thư mời / mã QR.</small>
             <label>
               Tổ chức mời
               <select name="inviter_org_id" required>
@@ -89,14 +90,22 @@
                 File Excel
                 <input name="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
               </label>
+              <label>
+                Tổ chức mời mặc định
+                <select name="default_org_id">
+                  <option value="">— Không dùng —</option>
+                </select>
+                <small>Dùng cho các dòng để trống cột Tổ chức mời.</small>
+              </label>
               <label class="check">
                 <input name="send_email" type="checkbox" checked>
                  Gửi thư mời sau khi import
               </label>
             </div>
-            <p>
+            <div class="form-actions section-spacer">
+              <button id="check-import" type="button" class="secondary">Kiểm tra file</button>
               <button type="submit">Import khách mời</button>
-            </p>
+            </div>
           </form>
           <div id="import-results" role="status"></div>
         </section>

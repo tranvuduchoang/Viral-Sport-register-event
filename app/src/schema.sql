@@ -62,6 +62,9 @@ CREATE TABLE IF NOT EXISTS guests (
   updated_at       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Nâng cấp 22/12: khách mời BTC được phép chưa có email (NULL; chỉ email có giá trị mới phải duy nhất)
+ALTER TABLE guests ALTER COLUMN email DROP NOT NULL;
+
 CREATE UNIQUE INDEX IF NOT EXISTS guests_email_lower_uq ON guests (lower(email));
 CREATE INDEX IF NOT EXISTS guests_type_status_idx ON guests (type, status);
 CREATE INDEX IF NOT EXISTS guests_checked_in_idx ON guests (checked_in_at);

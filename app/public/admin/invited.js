@@ -35,10 +35,15 @@ async function loadOrganizations() {
     }
     table.append(head, body); replace(list, table);
   }
-  const select = field(inviteForm, 'inviter_org_id'); const previous = select.value;
-  replace(select, (() => { const o = el('option', '', 'Chọn tổ chức'); o.value = ''; return o; })(),
-    ...items.map(org => { const o = el('option', '', org.name); o.value = org.id; return o; }));
-  select.value = previous;
+  for (const [select, placeholder] of [
+    [field(inviteForm, 'inviter_org_id'), 'Chọn tổ chức'],
+    [field(importForm, 'default_org_id'), '— Không dùng —']
+  ]) {
+    const previous = select.value;
+    const empty = el('option', '', placeholder); empty.value = '';
+    replace(select, empty, ...items.map(org => { const option = el('option', '', org.name); option.value = org.id; return option; }));
+    if (items.some(org => String(org.id) === previous)) select.value = previous;
+  }
 }
 async function loadInvited() {
   const target = document.getElementById('invite-list');
@@ -81,20 +86,55 @@ inviteForm.addEventListener('submit', event => { event.preventDefault(); const b
     await Promise.all([loadOrganizations(), loadInvited()]);
   } catch (error) { report(notice, error); }
 }); });
-importForm.addEventListener('submit', event => { event.preventDefault(); const button = importForm.querySelector('button'); busy(button, async () => {
-  const data = new FormData(); const file = field(importForm, 'file').files[0];
-  if (!file || !file.name.toLowerCase().endsWith('.xlsx')) return report(notice, 'Hãy chọn file .xlsx hợp lệ.');
-  data.append('file', file); data.append('send_email', String(field(importForm, 'send_email').checked));
+function showImportResult(result, dryRun) {
+  const skipped = result.skipped || [];
   const target = document.getElementById('import-results');
-  try {
-    const result = await adminApi('/invited/import', { method: 'POST', body: data });
-    const count = el('strong', '', `Đã tạo ${number(result.created)} khách mời.`);
-    const list = el('ul', 'results-list');
-    for (const skip of result.skipped || []) list.append(el('li', '', `Dòng ${skip.row}: ${skip.error}`));
-    replace(target, count, list); importForm.reset(); page = 1;
-    await Promise.all([loadOrganizations(), loadInvited()]);
-  } catch (error) { report(notice, error); }
-}); });
+  const summary = dryRun
+    ? `File có ${number(result.total)} dòng: ${number(result.valid)} dòng hợp lệ, ${number(skipped.length)} dòng lỗi.`
+    : `Đã tạo ${number(result.created)} khách mời.`;
+  const parts = [el('strong', '', summary)];
+  if (result.without_email > 0) parts.push(el('p', '', `${number(result.without_email)} khách không có email sẽ không nhận thư mời / mã QR.`));
+  if (skipped.length) {
+    const list = el('ul', 'results-list import-errors');
+    for (const skip of skipped) {
+      const message = Array.isArray(skip.errors) && skip.errors.length ? skip.errors.join('; ') : skip.error || 'Không rõ lỗi';
+      list.append(el('li', '', `Dòng ${skip.row}: ${message}`));
+    }
+    parts.push(list);
+  }
+  replace(target, ...parts);
+}
+async function importExcel(dryRun, button) {
+  const file = field(importForm, 'file').files[0];
+  if (!file || !file.name.toLowerCase().endsWith('.xlsx')) return report(notice, 'Hãy chọn file .xlsx hợp lệ.');
+  if (!dryRun) {
+    const message = 'Tạo khách mời từ file này? Các dòng lỗi sẽ bị bỏ qua.' +
+      (field(importForm, 'send_email').checked ? '\nKhách có email sẽ nhận thư mời ngay.' : '');
+    if (!confirm(message)) return;
+  }
+  return busy(button, async () => {
+    const buttons = [...importForm.querySelectorAll('button')];
+    buttons.forEach(item => { item.disabled = true; });
+    const data = new FormData();
+    data.append('file', file);
+    data.append('send_email', String(field(importForm, 'send_email').checked));
+    data.append('dry_run', String(dryRun));
+    const defaultOrg = inputValue(importForm, 'default_org_id');
+    if (defaultOrg) data.append('default_org_id', defaultOrg);
+    try {
+      const result = await adminApi('/invited/import', { method: 'POST', body: data });
+      showImportResult(result, dryRun);
+      clearReport(notice);
+      if (!dryRun) {
+        importForm.reset(); page = 1;
+        await Promise.all([loadOrganizations(), loadInvited()]);
+      }
+    } catch (error) { report(notice, error); }
+    finally { buttons.forEach(item => { if (item !== button) item.disabled = false; }); }
+  });
+}
+importForm.addEventListener('submit', event => { event.preventDefault(); importExcel(false, importForm.querySelector('button[type="submit"]')); });
+document.getElementById('check-import').addEventListener('click', event => importExcel(true, event.currentTarget));
 document.getElementById('invite-prev').addEventListener('click', () => { page--; loadInvited(); });
 document.getElementById('invite-next').addEventListener('click', () => { page++; loadInvited(); });
 if (await initAdmin('invited')) {

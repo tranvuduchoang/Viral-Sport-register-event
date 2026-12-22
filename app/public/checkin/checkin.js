@@ -108,6 +108,7 @@ for (const key of ['scan', 'search', 'walkin']) document.getElementById(`tab-${k
 
 function maskPhone(phone) {
   const value = String(phone || '');
+  if (!value) return '—';
   return value.length >= 7 ? `${value.slice(0, 3)}****${value.slice(-3)}` : 'SĐT đã ẩn';
 }
 async function manualCheckin(guest, force = false) {
@@ -123,7 +124,7 @@ function renderSearch(items) {
   if (!items.length) return replace(target, el('p', 'empty', 'Không tìm thấy khách phù hợp.'));
   replace(target, ...items.map(g => {
     const card = el('article', 'search-card');
-    card.append(el('strong', '', `${g.salutation || ''} ${g.full_name}`.trim()), el('p', '', `${g.organization || '—'} · ${maskPhone(g.phone)} · ${g.code || '—'}`));
+    card.append(el('strong', '', `${g.salutation || ''} ${g.full_name || ''}`.trim()), el('p', '', `${g.organization || '—'} · ${maskPhone(g.phone)} · ${g.code || '—'}`));
     const badges = el('div', 'actions'); badges.append(badge(g.type, typeName), badge(g.status),
       el('span', '', g.checked_in_at ? `Đã check-in ${dateTime(g.checked_in_at)}` : 'Chưa check-in'));
     card.append(badges);

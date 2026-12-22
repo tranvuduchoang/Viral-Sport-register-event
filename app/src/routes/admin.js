@@ -61,6 +61,7 @@ router.post('/guests/:id/resend', wrap(async (req, res) => {
   if (!TEMPLATES[template]) throw new AppError(400, 'BAD_TEMPLATE', 'Mẫu email không hợp lệ');
   const g = await guests.getGuest(id);
   if (!g) throw new AppError(404, 'NOT_FOUND', 'Không tìm thấy khách');
+  if (!g.email) throw new AppError(409, 'NO_EMAIL', 'Khách chưa có email. Vui lòng cập nhật email trước khi gửi.');
   if (TEMPLATES[template].qr && g.status !== 'approved') throw new AppError(409, 'NOT_APPROVED', 'Khách chưa được duyệt nên không thể gửi mã QR');
   await mailer.enqueue(db, id, template, g.email);
   res.json({ ok: true });
@@ -90,22 +91,9 @@ router.post('/invited/import', upload.single('file'), wrap(async (req, res) => {
   } catch {
     throw new AppError(400, 'BAD_FILE', 'Không đọc được file. Vui lòng dùng file mẫu định dạng .xlsx');
   }
-  const orgs = (await db.query('SELECT id, name FROM organizations')).rows;
-  const byName = new Map(orgs.map((o) => [o.name.trim().toLowerCase(), o.id]));
-  let created = 0;
-  const skipped = [];
-  for (const { row, data } of rows) {
-    const orgId = byName.get(String(data.inviter_org || '').trim().toLowerCase());
-    if (!orgId) { skipped.push({ row, error: `Tổ chức mời "${data.inviter_org || ''}" không tồn tại` }); continue; }
-    try {
-      await guests.createInvited({ ...data, inviter_org_id: orgId }, req.user.id, sendEmail);
-      created++;
-    } catch (err) {
-      if (!err.status) throw err;
-      skipped.push({ row, error: err.message });
-    }
-  }
-  res.json({ created, skipped });
+  const dryRun = String(req.body.dry_run || 'false') === 'true';
+  const defaultOrgId = req.body.default_org_id ? intId(req.body.default_org_id) : null;
+  res.json(await guests.importInvited(rows, { defaultOrgId, dryRun, sendEmail, userId: req.user.id }));
 }));
 
 // ---------- Tổ chức mời ----------
@@ -252,7 +240,7 @@ router.post('/documents/resend', wrap(async (req, res) => {
   const queued = await db.tx(async (client) => {
     const { rows } = await client.query(
       `SELECT g.id, g.email FROM guests g
-       WHERE g.checked_in_at IS NOT NULL AND g.docs_sent_at IS NULL
+       WHERE g.checked_in_at IS NOT NULL AND g.docs_sent_at IS NULL AND g.email IS NOT NULL
          AND NOT EXISTS (SELECT 1 FROM email_queue e WHERE e.guest_id = g.id AND e.template = 'docs' AND e.status IN ('queued','sending'))`
     );
     for (const r of rows) await mailer.enqueue(client, r.id, 'docs', r.email);

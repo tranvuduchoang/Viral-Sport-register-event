@@ -25,6 +25,7 @@ const transporter = nodemailer.createTransport({
 /** Xếp email vào hàng đợi. client: db hoặc client trong transaction. */
 async function enqueue(client, guestId, template, toEmail) {
   if (!TEMPLATES[template]) throw new Error(`Mẫu email không tồn tại: ${template}`);
+  if (!toEmail) return null; // khách mời chưa có email: không gửi gì
   const { rows } = await client.query(
     'INSERT INTO email_queue (guest_id, template, to_email) VALUES ($1, $2, $3) RETURNING id',
     [guestId, template, toEmail]
