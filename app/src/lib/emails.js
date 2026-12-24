@@ -1,6 +1,7 @@
 'use strict';
 
 // Mẫu email — nội dung theo docs/03-MAU-EMAIL.md. Sửa nội dung ở đây phải cập nhật cả file docs.
+const path = require('path');
 const config = require('../config');
 const { EVENT } = require('../constants');
 
@@ -63,6 +64,31 @@ function layout(bodyHtml, settings) {
     </td></tr>
   </table>
 </td></tr></table></body></html>`;
+}
+
+// Lịch làm việc hội thảo (ảnh + PDF) — gửi kèm Email #5. File nằm trong app/public/lich-lam-viec/
+// nên vừa đính kèm được, vừa xem trực tuyến được tại ${BASE_URL}/lich-lam-viec/...
+const SCHEDULE_DIR = path.join(__dirname, '..', '..', 'public', 'lich-lam-viec');
+const SCHEDULE_FILES = [
+  { filename: 'Lich-lam-viec-Hoi-thao-25-12-2026.jpg', path: path.join(SCHEDULE_DIR, 'lich-lam-viec-hoi-thao.jpg'), cid: 'lichlamviec', contentType: 'image/jpeg' },
+  { filename: 'Lịch làm việc Hội thảo khoa học 25-12-2026.pdf', path: path.join(SCHEDULE_DIR, 'lich-lam-viec-hoi-thao.pdf'), contentType: 'application/pdf' },
+];
+
+function scheduleBlock() {
+  const img = `${config.baseUrl}/lich-lam-viec/lich-lam-viec-hoi-thao.jpg`;
+  const pdf = `${config.baseUrl}/lich-lam-viec/lich-lam-viec-hoi-thao.pdf`;
+  return `
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:26px 0 8px;border-top:1px solid #e5e7eb">
+    <tr><td style="padding-top:20px;text-align:center">
+      <div style="font-size:17px;font-weight:bold;color:${C.blue};letter-spacing:.5px">LỊCH LÀM VIỆC HỘI THẢO</div>
+      <div style="font-size:13px;color:${C.muted};margin:4px 0 14px">Chương trình chi tiết ngày 25/12/2026 — bản PDF được đính kèm theo email này</div>
+      <a href="${esc(img)}" style="text-decoration:none"><img src="cid:lichlamviec" width="584" alt="Lịch làm việc Hội thảo khoa học ngày 25/12/2026" style="display:block;width:100%;max-width:584px;height:auto;margin:0 auto;border:0;border-radius:6px"></a>
+      <div style="font-size:13px;margin-top:12px">
+        <a href="${esc(img)}" style="color:${C.blue}">Xem ảnh kích thước lớn</a> &nbsp;·&nbsp;
+        <a href="${esc(pdf)}" style="color:${C.blue}">Tải lịch làm việc (PDF)</a>
+      </div>
+    </td></tr>
+  </table>`;
 }
 
 // Email #6: đính kèm nếu vừa dung lượng (kèm link dự phòng); vượt giới hạn → chỉ gửi link tải.
@@ -141,17 +167,21 @@ const TEMPLATES = {
   reminder: {
     label: 'Nhắc lịch',
     qr: true,
+    files: SCHEDULE_FILES,
     subject: () => '[Nhắc lịch] Hội thảo khoa học diễn ra vào sáng mai 25/12/2026',
+    // Giờ lấy từ file "LỊCH LÀM VIỆC HỘI THẢO KHOA HỌC" (bản 24/12): đón khách 07:00–07:25, khai mạc 07:30, bế mạc 11:15–11:30
     body: (g) => `${greet(g)}
-      <p>Ban Tổ chức trân trọng nhắc ${esc(g.salutation)} về Hội thảo khoa học sẽ diễn ra vào <b>sáng mai, thứ Sáu ngày 25/12/2026</b>.</p>
+      <p>Ban Tổ chức trân trọng nhắc ${esc(g.salutation)} về Hội thảo khoa học sẽ diễn ra vào <b>sáng mai, thứ Sáu ngày 25/12/2026, từ 07:30 đến 11:30</b>.</p>
       <ul style="padding-left:20px">
-        <li><b>Đón tiếp &amp; check-in:</b> 07:30 – 08:00</li>
-        <li><b>Khai mạc:</b> 08:00</li>
+        <li><b>Đón khách &amp; check-in:</b> 07:00 – 07:25</li>
+        <li><b>Phát biểu khai mạc:</b> 07:30</li>
+        <li><b>Bế mạc, chụp ảnh lưu niệm:</b> 11:15 – 11:30</li>
         <li><b>Địa điểm:</b> Hội trường S2.01, SIHUB — ${esc(EVENT.address)}</li>
       </ul>
       <p>Mã QR check-in của ${esc(g.salutation)}:</p>
       ${qrBlock(g)}
       <p>Để công tác đón tiếp diễn ra thuận lợi, kính mong ${esc(g.salutation)} đến sớm trước giờ khai mạc khoảng 15 phút.</p>
+      ${scheduleBlock()}
       <p>Rất hân hạnh được đón tiếp ${esc(g.salutation)}!</p>`,
   },
   // #6
@@ -185,7 +215,7 @@ function render(template, g, s) {
   const t = TEMPLATES[template];
   if (!t) throw new Error(`Mẫu email không tồn tại: ${template}`);
   const html = layout(t.body(g, s), s);
-  return { subject: t.subject(g, s), html, text: htmlToText(html), qr: t.qr };
+  return { subject: t.subject(g, s), html, text: htmlToText(html), qr: t.qr, files: t.files || [] };
 }
 
-module.exports = { render, TEMPLATES };
+module.exports = { render, TEMPLATES, SCHEDULE_FILES };

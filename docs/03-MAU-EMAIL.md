@@ -93,17 +93,27 @@ Rất hân hạnh được đón tiếp {{danh_xung}}!
 
 Kính gửi {{danh_xung}} **{{ho_ten}}**,
 
-Ban Tổ chức trân trọng nhắc {{danh_xung}} về Hội thảo khoa học sẽ diễn ra vào **sáng mai, thứ Sáu ngày 25/12/2026**.
+Ban Tổ chức trân trọng nhắc {{danh_xung}} về Hội thảo khoa học sẽ diễn ra vào **sáng mai, thứ Sáu ngày 25/12/2026, từ 07:30 đến 11:30**.
 
-- **Đón tiếp & check-in:** 07:30 – 08:00
-- **Khai mạc:** 08:00
+- **Đón khách & check-in:** 07:00 – 07:25
+- **Phát biểu khai mạc:** 07:30
+- **Bế mạc, chụp ảnh lưu niệm:** 11:15 – 11:30
 - **Địa điểm:** Hội trường S2.01, SIHUB — 123 Trương Định, phường Xuân Hòa, TP.HCM
+
+> Giờ lấy từ file **LỊCH LÀM VIỆC HỘI THẢO KHOA HỌC** (bản cập nhật 24/12/2026).
+
 
 Mã QR check-in của {{danh_xung}} (mã **{{ma_dang_ky}}**):
 
 [ẢNH MÃ QR]
 
 Để công tác đón tiếp diễn ra thuận lợi, kính mong {{danh_xung}} đến sớm trước giờ khai mạc khoảng 15 phút.
+
+**LỊCH LÀM VIỆC HỘI THẢO** — Chương trình chi tiết ngày 25/12/2026 — bản PDF được đính kèm theo email này
+
+[ẢNH LỊCH LÀM VIỆC — hiển thị ngay trong thân email, bấm vào mở ảnh lớn]
+
+[Xem ảnh kích thước lớn] · [Tải lịch làm việc (PDF)]
 
 Rất hân hạnh được đón tiếp {{danh_xung}}!
 

@@ -84,6 +84,7 @@ async function sendOne(job) {
   if (msg.qr) {
     attachments.push({ filename: `QR-${guest.code}.png`, content: await qrPng(guest.qr_token), cid: 'qrcode', contentType: 'image/png' });
   }
+  attachments.push(...msg.files); // vd Email #5: ảnh + PDF lịch làm việc
   await transporter.sendMail({
     from: config.mail.from,
     to: { name: guest.full_name, address: job.to_email },
